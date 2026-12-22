@@ -1,0 +1,40 @@
+# Changelog
+
+Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
+
+## 0.2.0 · Yours to keep (2026-12-22)
+
+**What's new for you**
+
+- Settings, with sync: keep your progress in a private GitHub gist, shared between your iPad, phone and computer.
+- Finished sessions are now remembered. If you'd finished session 1 before this version, it's counted on the device where you did it.
+- A notebook that gathers each idea in plain words as you finish its session.
+- Activity: a calendar of the days you worked. Tap a day to see what you did.
+- The whole course on one page, from one loop to a circuit of your own.
+- Finished a session without real parts? Home keeps a link to its bench until you've built it.
+- These release notes.
+
+**What we're testing**
+
+- If the notebook gives the idea back in one sentence, can you still explain it a week later?
+
+**Known gaps**
+
+- Only session 1 of 6 is written, and none of the builds.
+- When you explain something aloud, you judge yourself.
+
+## 0.1.0 · One loop (2026-12-22)
+
+**What's new for you**
+
+- Session 1, one loop: guess which LED is brighter, measure, work it on paper, build it.
+- A practice breadboard with wires, resistors, LEDs, capacitors and meters, and a hidden fault to find.
+- A checklist of what to put on the table before you start.
+
+**What we're testing**
+
+- If you build a circuit on the practice board first, does the real one go together more easily?
+
+**Known gaps**
+
+- Progress stayed on one device, and finished sessions weren't recorded.

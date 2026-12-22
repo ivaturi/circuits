@@ -1,7 +1,8 @@
-// Checks the solver against circuits worked out by hand.
+// Checks the solver against circuits worked out by hand, the course, and how progress is merged and carried over.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const Sim = createRequire(import.meta.url)("../sim.js");
+import { readFileSync } from "node:fs";
+const require = createRequire(import.meta.url), Sim = require("../js/sim.js"), { list, stages, place } = require("../js/lessons.js"), { merge, convert } = require("../js/store.js");
 
 let id = 0;
 const wire = (a, b) => ({ id: ++id, kind: "wire", a, b }), res = (a, b, value) => ({ id: ++id, kind: "res", a, b, value });
@@ -31,3 +32,32 @@ const half = mem.cap[C.id] / 2;
 let t = 0;
 while (mem.cap[C.id] > half) { Sim.solve(drain, mem, .02); t += .02; }
 near("half its voltage, seconds", t, 470e-6 * Math.LN2 / (1 / 1e5 + 1 / 1e7), .1);
+
+// The course
+assert.deepEqual(stages.map(s => s[4].length), [6, 4, 4, 4]);
+assert.deepEqual([1, 6, 7, 18].map(n => place(n).call), ["session 1", "session 6", "build 1", "build 12"]);
+list.forEach((l, i) => {
+  assert.equal(l.title, place(i + 1).title, "the course page and the session use one title");
+  assert.ok(l.about && l.keep && l.idea.length === 2 && l.pages.every(p => p.left && p.right), l.title);
+  assert.ok(l.pages[0].right.includes('class="kit"'), `${l.title}: opens with what to put on the table`);
+  assert.ok(l.pages[l.bench].right.includes("At the bench"), `${l.title}: bench points at the real build`);
+  assert.ok(l.pages.at(-1).right.includes(l.keep), `${l.title}: ends with the sentence worth keeping`);
+});
+
+// Two devices: the earliest finish, every day, each tick's latest state and the latest place and board survive, whichever way round they meet
+const pad = { finished: { 1: "2027-01-12" }, built: {}, days: { "2027-01-11": [1], "2027-01-12": [1] }, place: { lesson: 2, page: 3, memory: {}, at: 20 }, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 } }, bench: { parts: [1], battery: "fresh", at: 8 } };
+const phone = { finished: { 1: "2027-01-13" }, built: { 1: "2027-01-13" }, days: { "2027-01-12": [2] }, place: { lesson: 1, page: 1, memory: {}, at: 10 }, owned: { res: { on: true, at: 7 }, leds: { on: true, at: 6 } }, bench: { parts: [2], battery: "tired", at: 9 } };
+const both = { finished: { 1: "2027-01-12" }, built: { 1: "2027-01-13" }, days: { "2027-01-11": [1], "2027-01-12": [1, 2] }, place: pad.place, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 }, leds: { on: true, at: 6 } }, bench: phone.bench };
+assert.deepEqual(merge(pad, phone), both);
+assert.deepEqual(merge(phone, pad), both);
+assert.deepEqual(merge(null, pad), pad);
+
+// Progress from 0.1: finished, halfway, and only looked at
+assert.deepEqual(convert({ v: 2, at: -1, guess: 0, step: 0, have: ["paper"] }).finished, { 1: "2026-12-22" });
+assert.equal(convert({ v: 2, at: 6, guess: 0, step: -1 }).place.page, 7);
+assert.equal(convert({ at: 6, guess: 0, step: 2 }).place.page, 8);
+assert.deepEqual(convert({ v: 2, at: -1, guess: null, step: -1 }).finished, {});
+
+const version = readFileSync(new URL("../js/app.js", import.meta.url), "utf8").match(/VERSION = "(.+?)"/)[1];
+assert.equal(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8").match(/^## (\S+)/m)[1], version, "the release notes start with this version");
+console.log(`${list.length} session, ${list.reduce((n, l) => n + l.pages.length, 0)} pages, all good`);

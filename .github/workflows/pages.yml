@@ -29,7 +29,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir site
-          cp -r index.html sim.js board.js fonts icon.svg icon-180.png icon-512.png manifest.webmanifest site/
+          cp -r index.html style.css js fonts icon.svg icon-180.png icon-512.png manifest.webmanifest CHANGELOG.md site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

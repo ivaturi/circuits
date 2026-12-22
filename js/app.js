@@ -1,0 +1,180 @@
+// Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
+(() => {
+  const app = document.getElementById("app");
+  const VERSION = "0.2.0";
+  // GitHub's template link for a token named Circuits: gists read and write only, never expires.
+  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
+  const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const close = to => `<a href="${to}">close</a>`;
+  const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const written = Lessons.list.length;
+
+  function home() {
+    const f = Store.finished(), b = Store.built(), next = Lessons.list.findIndex((_, i) => !f[i + 1]) + 1, started = next && Store.placeIn(next).page > 0;
+    const coming = Lessons.place(written + 1), waiting = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n] && !b[l.n]);
+    app.innerHTML = `<div class="bench"><div><p class="brand">circuits</p><p class="soft" style="margin:0">build it, and know why it works</p>
+        ${next ? `<a class="start" href="#lesson-${next}"><small>${Lessons.place(next).stage.toLowerCase()}</small><b>${Lessons.place(next).call}</b><span class="soft">${started ? "carry on where you left off" : Lessons.list[next - 1].about}</span></a>`
+          : `<a class="start" href="#notebook"><small>${Lessons.place(written).call}</small><b>done</b><span class="soft">Your notebook has what you found, and ${coming.call} is being written.</span></a>`}
+        ${waiting.length ? `<p class="soft">Still to build with real parts: ${waiting.map(l => `<a class="link" href="#real-${l.n}">${Lessons.place(l.n).call}</a>`).join(", ")}</p>` : ""}
+        <p><a class="link" href="#bench">practice board</a></p><p style="margin:0"><a class="link" href="#course">the whole course</a></p></div>
+      <ol class="months">${Lessons.stages.slice(0, 3).map(([name, , end], i) => `<li><small>${i ? "stage " + i : "two weeks"}</small><br><b>${name}</b><p>${end}</p></li>`).join("")}
+        <li class="goal"><small>stage 3, the goal</small><h2>Design a circuit of your own. Predict what it will do. Then build it, and be right.</h2></li></ol></div>
+      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#activity">activity</a></span><a href="#settings">settings</a></nav>`;
+  }
+
+  // One page of a lesson. Your place is kept, so you can stop on any page. Once a lesson is finished, no page holds you back.
+  function lesson(n, page = Store.placeIn(n).page) {
+    const { pages } = Lessons.list[n - 1], { memory } = Store.placeIn(n), done = Store.finished()[n], { stage, call } = Lessons.place(n);
+    page = Math.min(page, pages.length - 1);
+    const s = pages[page], last = page === pages.length - 1;
+    app.innerHTML = `<header class="top"><a href="#home">circuits</a><span>${stage.toLowerCase()} · ${call}</span></header>
+      <div class="ticks" role="img" aria-label="Page ${page + 1} of ${pages.length}">${pages.map((_, i) => `<i class="${i <= page ? "on" : ""}"></i>`).join("")}</div>
+      ${!page && n > 1 ? `<p class="soft recap">Last time: ${Lessons.list[n - 2].keep}</p>` : ""}<div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
+      <nav class="bottom"><button class="back">back</button><button id="next">${last ? "done" : "next"}</button></nav>`;
+    const next = $("#next");
+    if (s.wire) {
+      if (!done) next.style.visibility = "hidden";
+      s.wire({ $, all, memory, ready: () => { next.style.visibility = "visible"; }, keep: () => Store.leftAt(n, page, memory), built: () => Store.build(n),
+        owned: Store.owned, own: Store.own, label: text => { next.textContent = text; } });
+    }
+    $(".back").onclick = () => { if (!page) return location.hash = "#home"; Store.leftAt(n, page - 1, memory); lesson(n, page - 1); };
+    next.onclick = () => {
+      if (last) { Store.finish(n); location.hash = "#home"; }
+      else { Store.leftAt(n, page + 1, memory); lesson(n, page + 1); }
+    };
+    scrollTo(0, 0);
+  }
+
+  // The practice board on its own, with every part so far.
+  function bench() {
+    app.innerHTML = `<header class="top"><span>practice board</span>${close("#home")}</header>
+      <div class="bench"><div class="lab"></div><div class="side"><h1>Build anything.</h1><p class="soft">Pick a part, tap two holes, switch on. Nothing here can hurt you, so burn an LED if you like.</p>
+        <div class="part"><h2>Find the fault</h2><p class="soft">A loop with one broken part. It looks fine from the outside, so you'll need the voltmeter.</p><button class="do" id="hunt">give me a broken one</button></div>
+        <p class="soft part">These parts are ideal ones. Real LEDs, batteries and resistors vary a little, and real wires come loose.</p></div></div>`;
+    const b = Board.create($(".lab"), { id: "free", tools: ["wire", "res", "led", "cap", "volt", "amm", "ohm"], values: true, battery: true, saved: Store.bench(), save: Store.saveBench });
+    $("#hunt").onclick = () => { b.hunt(); $(".lab").scrollIntoView({ block: "nearest" }); };
+  }
+
+  function course() {
+    const f = Store.finished(), b = Store.built();
+    let n = 0;
+    app.innerHTML = `<header class="top"><span>six sessions, twelve builds</span>${close("#home")}</header>
+      <div class="columns">${Lessons.stages.map(([name, about, , , list]) => `<section><h2 style="margin:0">${name}</h2><p class="soft" style="margin:.2rem 0 .8rem">${about}</p>
+        <ol>${list.map(([title, idea]) => { n++; return `<li><span class="n">${Lessons.place(n).call.split(" ")[1]}</span><span>${n <= written ? `<a class="hot" href="#lesson-${n}">${title}</a>` : title}<small>${f[n] ? `finished ${when(f[n])}${b[n] ? `, built ${when(b[n])}` : ""}` : idea}</small></span></li>`; }).join("")}</ol></section>`).join("")}</div>
+      <p class="soft">Three sessions a week in the ramp-up, then one build a week, with a free week after each stage. The ones in blue are ready; the others are being written.</p>`;
+  }
+
+  // The ideas you've met, in the order you met them, each with the sentence worth keeping.
+  function notebook() {
+    const f = Store.finished(), met = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n]);
+    app.innerHTML = `<div class="page"><header class="top"><span>notebook</span>${close("#home")}</header>${met.length ? met.map(l => `<section class="entry"><h2 class="hot">${l.idea[0]}</h2><p>${l.idea[1]}</p><p class="soft">${l.keep}</p>
+        <p class="small-print"><a href="#lesson-${l.n}">${Lessons.place(l.n).call}, ${l.title.toLowerCase()}</a> · ${when(f[l.n])}</p></section>`).join("")
+      : `<p class="part soft">Nothing here yet. Each idea lands here, in plain words, when you finish its session.</p>`}</div>`;
+  }
+
+  // ---- Activity: the days you worked, and what you did. A record, not a score, so nothing here counts days in a row. ----
+  function activity(month = Store.today().slice(0, 7), picked) {
+    const days = Store.days(), f = Store.finished(), b = Store.built(), today = Store.today(), first = Object.keys(days).sort()[0] || today;
+    picked = picked || Object.keys(days).filter(d => d.startsWith(month)).sort().at(-1);
+    const [y, m] = month.split("-").map(Number), blank = (new Date(y, m - 1, 1).getDay() + 6) % 7, count = new Date(y, m, 0).getDate();
+    const cells = [...Array(blank).fill(""), ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
+    const cell = d => !d ? "<td></td>" : `<td class="${d === today ? "today" : ""}">${days[d] ? `<button data-day="${d}" aria-pressed="${d === picked}" aria-label="${when(d)}">${Number(d.slice(8))}</button>` : Number(d.slice(8))}</td>`;
+    const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+    const turn = by => { const d = new Date(y, m - 1 + by, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+    const did = n => { const l = Lessons.list[n - 1]; return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>` : ""}</div>` : ""; };
+    app.innerHTML = `<header class="top"><span>activity</span>${close("#home")}</header><div class="bench">
+      <div><div class="turn"><button data-turn="-1" aria-label="Earlier month">←</button><h2>${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2><button data-turn="1" aria-label="Later month">→</button></div>
+        <table class="calendar"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead>
+        <tbody>${weeks.map(w => `<tr>${w.map(cell).join("")}</tr>`).join("")}</tbody></table></div>
+      <div>${picked ? `<p class="soft">${when(picked)}</p>${days[picked].map(did).join("")}` : `<p class="soft">Nothing here this month. Days you work on a session are marked, and tapping one shows what you did.</p>`}</div></div>`;
+    $("[data-turn='-1']").disabled = month <= first.slice(0, 7);
+    $("[data-turn='1']").disabled = month >= today.slice(0, 7);
+    all("[data-turn]").forEach(b => b.onclick = () => activity(turn(Number(b.dataset.turn))));
+    all("[data-day]").forEach(b => b.onclick = () => activity(month, b.dataset.day));
+  }
+
+  // What went wrong, in plain words.
+  function why(e) {
+    if (e.status === 401) return "GitHub didn't accept that token. Check that you copied all of it, and that it hasn't expired.";
+    if (e.status === 403 || e.status === 404) return `The token works, but it can't ${e.method === "GET" ? "read" : "write"} your gist. Make a new one with the link: it sets Gists to read and write.`;
+    if (e.status === 0) return "Couldn't reach GitHub. Check that you're online and try again.";
+    return `That didn't work (${e.message}).`;
+  }
+
+  // Settings, sync and versions are laid out as in Agora, Bora and Fika: a small label, then rows that open.
+  function settings() {
+    const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
+    const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+    app.innerHTML = `<div class="page"><header class="top"><span>settings</span>${close("#home")}</header>
+      <p class="section">sync</p>
+      ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
+      <p class="section">version</p>
+      ${row("#versions", `circuits ${VERSION}`, "release notes")}
+      <p class="section">sources</p>
+      <p class="small-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
+      <p class="small-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
+      <p class="small-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typeface is ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
+      <p class="small-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
+  }
+
+  function syncScreen(message = "") {
+    const on = Store.hasToken(), last = Store.lastSync();
+    app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on"><header class="top"><span>sync</span>${close("#settings")}</header>
+        <h1 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h1>
+        <div class="body">${on ? `<p>Your sessions, activity, place, equipment and practice board are saved in a private gist on your GitHub account. Circuits syncs when you open it, and shortly after you change something.</p>
+            <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
+          : `<p>Your progress is only on this device. To share it between your iPad and your phone, connect a GitHub token here, once on each device. One you made for Flux, Agora, Bora or Fika works too.</p>
+            <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a token on GitHub</a></p>
+            <input class="vh" type="text" name="username" autocomplete="username" value="Circuits" readonly tabindex="-1" aria-hidden="true">
+            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}
+          <p class="message" role="status">${esc(message)}</p></div>
+        <nav class="bottom">${on ? `<button type="button" id="off" class="back">disconnect</button><button type="button" id="now">sync now</button>` : `<span></span><button type="submit">save &nbsp;→</button>`}</nav></form>`;
+    const busy = text => { app.querySelectorAll(".bottom button").forEach(b => b.disabled = true); $(".message").textContent = text; };
+    const stay = text => { if (location.hash === "#sync") syncScreen(text); };
+    $("#connect").onsubmit = e => {
+      e.preventDefault();
+      if (on) return;
+      const token = $("#token").value.trim();
+      if (!token) return $("#token").focus();
+      busy("Connecting…");
+      Store.connect(token).then(() => stay("Done. Your progress is now in your gist."), e => stay(why(e)));
+    };
+    if (!on) return;
+    $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
+    $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
+  }
+
+  // The versions are read straight from CHANGELOG.md, so the history is written once.
+  function parseLog(md) {
+    return md.split(/^## /m).slice(1).map(part => {
+      const [, number, name, date] = part.match(/^(\S+) · (.+?)(?: \((\d{4}-\d\d-\d\d)\))?\s*\n/) || [];
+      const news = (part.split(/^\*\*.+\*\*\s*$/m)[1] || "").split("\n").filter(l => l.startsWith("- ")).map(l => l.slice(2));
+      return { number, name, date, news };
+    });
+  }
+  function versions() {
+    const head = `<div class="page"><header class="top"><span>versions</span>${close("#settings")}</header>`;
+    app.innerHTML = head + "</div>";
+    fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
+      head + `<div>${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>
+        <ul>${v.news.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join("")}</div></div>`,
+      () => head + `<p class="part soft">Couldn't load it. Check that you're online and try again.</p></div>`
+    ).then(html => { if (location.hash === "#versions") app.innerHTML = html; });
+  }
+
+  function route() {
+    const name = location.hash.slice(1), n = Number((name.match(/^lesson-(\d+)$/) || [])[1]);
+    scrollTo(0, 0);
+    if (Lessons.list[n - 1]) return lesson(n);
+    const real = Number((name.match(/^real-(\d+)$/) || [])[1]);
+    if (Lessons.list[real - 1]) return lesson(real, Lessons.list[real - 1].bench);
+    ({ course, bench, notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions }[name] || home)();
+  }
+  addEventListener("hashchange", route);
+  route();
+  // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
+  const refresh = () => Store.sync().then(() => { if (/^#?(home|course|notebook|activity)?$/.test(location.hash)) route(); }).catch(() => {});
+  if (Store.hasToken()) refresh();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Store.hasToken()) refresh(); });
+})();

@@ -38,7 +38,10 @@ const Board = (() => {
     const name = p => p.kind === "led" ? ledName(p) : p.kind === "res" ? `the ${ohm(p.value)} resistor` : p.kind === "cap" ? `the ${p.value} µF capacitor` : p.kind === "amm" ? "the current meter" : "the wire";
     const taken = (h, but) => s.parts.some(p => p !== but?.p && p.a === h || p !== but?.p && p.b === h || but && p === but.p && p[but.end === "a" ? "b" : "a"] === h);
     const remember = () => { past.push(structuredClone(s.parts)); if (past.length > 50) past.shift(); };
-    const store = () => o.save?.({ parts: fault ? [] : s.parts, battery: s.battery });
+    // Looking at a board isn't changing it, and a broken circuit you were given isn't yours to keep.
+    const mine = () => JSON.stringify([s.parts, s.battery]);
+    let kept = mine();
+    const store = () => { if (!fault && mine() !== kept) { kept = mine(); o.save?.({ parts: structuredClone(s.parts), battery: s.battery }); } };
 
     // ---- one moment of the circuit, and what it does to the parts ----
     // A capacitor gulps a big current for a few milliseconds as it fills. That's harmless, so too much only counts once it lasts.
@@ -188,7 +191,7 @@ const Board = (() => {
         clear() { remember(); s.parts = []; s.on = false; sel = first = null; probes = []; fault = null; mem = {}; changed(); },
         battery() { s.battery = s.battery === "fresh" ? "tired" : "fresh"; changed(); },
         turn() { remember(); [p.a, p.b] = [p.b, p.a]; delete mem.led[p.id]; if (mem.cap) mem.cap[p.id] = -(mem.cap[p.id] || 0); changed(); }, new() { p.burnt = false; changed(); },
-        remove() { remember(); s.parts = s.parts.filter(x => x !== p); if (mem.cap) delete mem.cap[p.id]; sel = null; changed(); },
+        remove() { if (fault) return; remember(); s.parts = s.parts.filter(x => x !== p); if (mem.cap) delete mem.cap[p.id]; sel = null; changed(); },
         accuse() { const right = p.bad; if (right) { p.bad = false; fault = null; sel = null; } changed(); note = right ? "Yes, that was it, and it's mended. How did the voltage give it away?" : `Not that one. What does the voltmeter say across ${name(p)}, and what would you expect if it were broken?`; panel(); },
         hint() { note = hint(); draw(); panel(); }
       }[b.dataset.do];

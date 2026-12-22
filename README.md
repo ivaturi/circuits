@@ -2,13 +2,16 @@
 
 Learn how circuits work by guessing, building and measuring. Six short sessions, then twelve circuits on a real breadboard, the last one your own design.
 
-Live at https://ivaturi.github.io/circuits/. Static site: plain JS, no build step, progress in localStorage.
+Live at https://ivaturi.github.io/circuits/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist. See the [changelog](CHANGELOG.md).
 
 Run locally: `python3 -m http.server` and open it in a browser. Test after any change: `node tools/test.mjs`.
 
-- `sim.js`: the circuit solver. Every joined strip on the board is a node, and the currents into each node cancel.
-- `board.js`: the practice breadboard, its parts and its meters.
-- `index.html`: session 1, page by page, and the home page.
+- `js/session1.js`: session 1, page by page.
+- `js/lessons.js`: the course.
+- `js/sim.js`: the circuit solver. Every joined strip on the board is a node, and the currents into each node cancel.
+- `js/board.js`: the practice breadboard, its parts and its meters.
+- `js/app.js`: home, playing a session, the course, notebook, activity, settings, sync and versions.
+- `js/store.js`: progress and gist sync, as in Flux.
 
 A push to `main` runs the test and deploys.
 
