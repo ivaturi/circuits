@@ -40,7 +40,7 @@ list.forEach((l, i) => {
   assert.equal(l.title, place(i + 1).title, "the course page and the session use one title");
   assert.ok(l.about && l.keep && l.idea.length === 2 && l.pages.every(p => p.left && p.right), l.title);
   assert.ok(l.pages[0].right.includes('class="kit"'), `${l.title}: opens with what to put on the table`);
-  assert.ok(l.pages[l.bench].right.includes("At the bench"), `${l.title}: bench points at the real build`);
+  assert.ok(l.pages[l.bench[0]].right.includes("At the bench"), `${l.title}: bench points at the real build`);
   assert.ok(l.pages.at(-1).right.includes(l.keep), `${l.title}: ends with the sentence worth keeping`);
 });
 

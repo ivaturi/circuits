@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.2.0";
+  const VERSION = "0.2.1";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -24,24 +24,33 @@
   }
 
   // One page of a lesson. Your place is kept, so you can stop on any page. Once a lesson is finished, no page holds you back.
-  function lesson(n, page = Store.placeIn(n).page) {
-    const { pages } = Lessons.list[n - 1], { memory } = Store.placeIn(n), done = Store.finished()[n], { stage, call } = Lessons.place(n);
+  // The bench pages need real parts. Without them a lesson goes round the bench, and #real-N opens those pages alone, later.
+  function lesson(n, page = Store.placeIn(n).page, real = false) {
+    const { pages, bench: [from, to], parts } = Lessons.list[n - 1], { memory } = Store.placeIn(n), done = Store.finished()[n], { stage, call } = Lessons.place(n);
     page = Math.min(page, pages.length - 1);
-    const s = pages[page], last = page === pages.length - 1;
-    app.innerHTML = `<header class="top"><a href="#home">circuits</a><span>${stage.toLowerCase()} · ${call}</span></header>
-      <div class="ticks" role="img" aria-label="Page ${page + 1} of ${pages.length}">${pages.map((_, i) => `<i class="${i <= page ? "on" : ""}"></i>`).join("")}</div>
-      ${!page && n > 1 ? `<p class="soft recap">Last time: ${Lessons.list[n - 2].keep}</p>` : ""}<div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
+    const s = pages[page], first = real ? from : 0, end = real ? to : pages.length - 1, last = page === end;
+    const round = () => !Store.built()[n] && (memory.later || parts.some(k => !Store.owned()[k]));
+    // A visit to the bench keeps what you did there, but never moves your place in a session you're in the middle of.
+    const save = at => { const { page, busy } = Store.placeIn(n); if (!real) Store.leftAt(n, at, memory); else if (!busy) Store.leftAt(n, page, memory); };
+    const go = at => { save(at); lesson(n, at, real); };
+    const later = () => { if (real) return location.hash = "#home"; memory.later = true; go(to + 1); };
+    const waits = !real && page === to + 1 && round();
+    app.innerHTML = `<header class="top"><a href="#home">circuits</a><span>${stage.toLowerCase()} · ${call}${real ? ", at the bench" : ""}</span></header>
+      <div class="ticks" role="img" aria-label="Page ${page - first + 1} of ${end - first + 1}">${pages.slice(first, end + 1).map((_, i) => `<i class="${first + i <= page ? "on" : ""}"></i>`).join("")}</div>
+      ${!page && n > 1 ? `<p class="soft recap">Last time: ${Lessons.list[n - 2].keep}</p>` : ""}${waits ? `<p class="soft recap">Building it with real parts is saved for later, on the home page. <button class="link" id="now">I have the parts, build it now</button></p>` : ""}
+      <div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
       <nav class="bottom"><button class="back">back</button><button id="next">${last ? "done" : "next"}</button></nav>`;
     const next = $("#next");
+    if (waits) $("#now").onclick = () => { memory.later = false; go(from); };
     if (s.wire) {
-      if (!done) next.style.visibility = "hidden";
-      s.wire({ $, all, memory, ready: () => { next.style.visibility = "visible"; }, keep: () => Store.leftAt(n, page, memory), built: () => Store.build(n),
+      if (real ? !Store.built()[n] : !done) next.style.visibility = "hidden";
+      s.wire({ $, all, memory, ready: () => { next.style.visibility = "visible"; }, keep: () => save(page), built: () => Store.build(n), later, onward: () => next.click(),
         owned: Store.owned, own: Store.own, label: text => { next.textContent = text; } });
     }
-    $(".back").onclick = () => { if (!page) return location.hash = "#home"; Store.leftAt(n, page - 1, memory); lesson(n, page - 1); };
+    $(".back").onclick = () => { if (page === first) return location.hash = "#home"; go(page === to + 1 && round() ? from - 1 : page - 1); };
     next.onclick = () => {
-      if (last) { Store.finish(n); location.hash = "#home"; }
-      else { Store.leftAt(n, page + 1, memory); lesson(n, page + 1); }
+      if (last) { if (!real) Store.finish(n); location.hash = "#home"; }
+      else go(page === from - 1 && round() ? to + 1 : page + 1);
     };
     scrollTo(0, 0);
   }
@@ -168,7 +177,7 @@
     scrollTo(0, 0);
     if (Lessons.list[n - 1]) return lesson(n);
     const real = Number((name.match(/^real-(\d+)$/) || [])[1]);
-    if (Lessons.list[real - 1]) return lesson(real, Lessons.list[real - 1].bench);
+    if (Lessons.list[real - 1]) return lesson(real, Lessons.list[real - 1].bench[0], true);
     ({ course, bench, notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions }[name] || home)();
   }
   addEventListener("hashchange", route);

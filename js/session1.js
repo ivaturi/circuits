@@ -108,7 +108,7 @@ const KIT = [
 const GUESS = ["LED A, the first one", "LED B, the second one", "the same"];
 
 const pages = [
-  prep(KIT, "You can still do everything up to the practice board, and come back for the bench."),
+  prep(KIT, "Leave them unticked. You'll build it on the practice board, and the real one will wait for you on the home page."),
 
   { left: `<div class="pic">${schematic({ on: false })}</div>`,
     right: `<h1>Two identical LEDs, one after the other. Which will be brighter?</h1>
@@ -232,15 +232,15 @@ const pages = [
           if ([res, ...leds].every(p => seen.has(p.id))) { ok("three"); $(".found").textContent = "Three shares of about 2 V each. Together they make the battery's 6."; }
         }
         if (lit && on && leds.length === 1 && !(amps[0] > .0003)) ok("gone");
-        if (all(".finds .ok").length === 3) { $(".found").textContent = "Pull either LED and the other goes out too: one gap stops the current everywhere. Now do it with real parts."; $("#skip").hidden = true; ready(); }
+        if (all(".finds .ok").length === 3) { $(".found").textContent = "Pull either LED and the other goes out too: one gap stops the current everywhere."; $("#skip").hidden = true; ready(); }
       } });
       $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
     } },
 
   { left: `<div class="pic"></div>`,
     right: `<p class="soft">At the bench: breadboard, battery box, 470 Ω resistor, two red LEDs, wires</p><h2 id="s" style="margin-top:.6rem"></h2><p class="soft" id="why"></p><button class="do" id="fwd"></button><button class="link" id="bwd">one step back</button>
-      <div id="ask" hidden><button class="do" id="yes">both glow</button><button class="do" id="no">nothing happens</button><div class="found" id="help" aria-live="polite"></div></div><p class="part"><button class="link" id="skip">no parts yet, carry on</button></p>`,
-    wire({ $, all, memory, ready, keep, built }) {
+      <div id="ask" hidden><button class="do" id="yes">both glow</button><button class="do" id="no">nothing happens</button><div class="found" id="help" aria-live="polite"></div></div><p class="part"><button class="link" id="skip">save the bench for later</button></p>`,
+    wire({ $, all, memory, ready, keep, built, later }) {
       let step = memory.step ?? 0;
       const draw = () => {
         const last = step === STEPS.length - 1;
@@ -251,7 +251,7 @@ const pages = [
       };
       $("#fwd").onclick = () => { step++; draw(); };
       $("#bwd").onclick = () => { step--; draw(); };
-      $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
+      $("#skip").onclick = later;
       $("#yes").onclick = () => { $("#help").textContent = "That's your first circuit. Now pull one LED out and say what will happen before you look."; $("#skip").hidden = true; built(); ready(); };
       $("#no").onclick = () => { $("#help").innerHTML = "Good, now you get to find a fault. Switch off after each check.<ol class='finds'><li>Is either LED the wrong way round? Turn one, then the other.</li><li>Does LED B's long leg share column 9 with LED A's short leg?</li><li>Are both wires in the rails you think they are?</li><li>Is the battery really giving 6 V? Measure across the rails.</li></ol>"; };
       draw();
@@ -259,7 +259,7 @@ const pages = [
 
   { left: `<h1>Now measure your own loop.</h1><p>Set the meter to DC volts, leave the LEDs lit, and touch the two probes to the two ends of each part.</p><p class="soft">Say each number before you look. Yours won't be exactly 2.0: LEDs vary, and fresh batteries give more than 6 V.</p>`,
     right: `<div class="read">${[["bat", "across the + and − rails"], ["res", "across the resistor"], ["a", "across LED A"], ["b", "across LED B"]].map(([id, t]) => `<label for="r-${id}">${t}<span><input id="r-${id}" data-r="${id}" inputmode="decimal" autocomplete="off">V</span></label>`).join("")}</div><p class="found" id="sum" aria-live="polite"></p><button class="link" id="skip">skip for now</button>`,
-    wire({ $, all, memory, ready, keep }) {
+    wire({ $, all, memory, ready, keep, onward }) {
       const reads = memory.reads ??= {};
       const sum = () => {
         const [b, r, x, y] = ["bat", "res", "a", "b"].map(k => parseFloat((reads[k] || "").replace(",", ".")));
@@ -269,7 +269,7 @@ const pages = [
         if (off <= .1) { $("#skip").hidden = true; ready(); }
       };
       all("[data-r]").forEach(i => { i.value = reads[i.dataset.r] || ""; i.oninput = () => { reads[i.dataset.r] = i.value; keep(); sum(); }; });
-      $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
+      $("#skip").onclick = onward;
       sum();
     } },
 
@@ -283,7 +283,7 @@ const pages = [
 return {
   title: "One loop", about: "two LEDs and one path for the current, about 30 minutes", keep: "The current goes all the way round. The push gets shared out.",
   idea: ["current and voltage", "Current is how much flows past a point. It's the same all the way round a loop, because nothing is used up. Voltage is the push from one side of a part to the other. Round a loop, the parts share out all of the battery's push."],
-  bench: 8, pages
+  bench: [8, 9], parts: KIT.map(k => k[0]).filter(k => k !== "paper"), pages
 };
 })();
 if (typeof module !== "undefined") module.exports = Session1;

@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.1 · The bench can wait (2026-12-22)
+
+**What's new for you**
+
+- No parts yet? Leave them unticked, and the session goes from the practice board straight to the end. No more clicking through wiring steps.
+- At the bench without everything? "Save the bench for later" takes you to the end in one tap.
+- When you come back from the home page, you get only the bench pages.
+
+**What we're testing**
+
+- Do you go back and build it once the parts arrive?
+
+**Known gaps**
+
+- Only session 1 of 6 is written, and none of the builds.
+
 ## 0.2.0 · Yours to keep (2026-12-22)
 
 **What's new for you**

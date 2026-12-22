@@ -97,7 +97,7 @@ const Store = (() => {
     bench: () => load().bench,
     saveBench: ({ parts, battery }) => note({ bench: { parts, battery, at: Date.now() } }),
     build: n => note({ built: { [n]: today() } }),
-    placeIn(n) { const p = load().place; return p.lesson === n ? { page: p.page, memory: p.memory || {} } : { page: 0, memory: {} }; },
+    placeIn(n) { const p = load().place; return p.lesson === n ? { page: p.page, memory: p.memory || {} } : { page: 0, memory: {}, busy: !!p.lesson }; },
     // Turning a page, or answering something on it, counts as working today.
     leftAt: (n, page, memory) => note({ days: { [today()]: [n] }, place: { lesson: n, page, memory, at: Math.max(Date.now(), (load().place.at || 0) + 1) } }),
     finish(n) {
