@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuits</title>
+<meta name="claude:search" content="A playable first session in a hands-on course on electric circuits, laid out for a tablet and usable on a phone. Two LEDs in one loop pose a puzzle, after a tickable checklist of the equipment needed; the learner guesses, measures the loop, works a case on paper, tries to break the rule, then plugs the circuit together on a simulated breadboard with a working voltmeter, builds it for real step by step and enters real meter readings. Also has a free practice board with a find-the-fault game. Quiet off-white paper, light type and one blue accent.">
+<meta name="description" content="Learn how circuits work by guessing, building and measuring.">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #66645f; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #24598c; --red: #c2362b; }
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font: 300 1.0625rem/1.6 "Inter", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; text-align: left; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+ol, ul { list-style: none; }
+#app { max-width: 72rem; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 1rem 1.5rem; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: .9rem; color: var(--soft); }
+.ticks { display: flex; gap: .4rem; }
+.ticks i { flex: 1; height: 1px; background: var(--rule); }
+.ticks i.on { background: var(--ink); }
+.bottom { display: flex; justify-content: space-between; min-height: 48px; }
+.bottom button { min-height: 48px; min-width: 64px; font-size: 1.1rem; font-weight: 400; }
+.bottom #next { text-align: right; }
+.bottom .back { color: var(--soft); font-weight: 300; }
+.bench { flex: 1; display: grid; gap: 1.8rem; align-content: center; padding: 1.4rem 0; }
+h1 { font-size: 1.9rem; font-weight: 300; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: 1.3rem; font-weight: 300; line-height: 1.4; text-wrap: balance; }
+p + p, h1 + p, h2 + p { margin-top: .8rem; }
+.soft { color: var(--soft); }
+.part { margin-top: 1.5rem; }
+.found { min-height: 3.4rem; margin-top: .8rem; color: var(--soft); }
+.choices { display: flex; flex-direction: column; align-items: flex-start; margin-top: .6rem; }
+.choices button { min-height: 46px; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--ghost); text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.choices .out { color: var(--soft); text-decoration-color: transparent; }
+.choices .right { color: var(--accent); font-weight: 400; text-decoration-color: var(--accent); }
+.do { min-height: 48px; margin: 1.1rem .8rem 0 0; padding: 0 1.4rem; border: 1px solid var(--ghost); }
+.do:active { border-color: var(--accent); color: var(--accent); }
+.link { min-height: 44px; color: var(--soft); text-decoration: underline; text-decoration-color: var(--ghost); text-decoration-thickness: 1px; text-underline-offset: .35em; }
+[hidden] { display: none !important; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 0 .4rem .35rem 0; font-size: .88rem; font-weight: 300; text-align: left; vertical-align: bottom; color: var(--soft); border-bottom: 1px solid var(--rule); }
+td { height: 2.4rem; padding-right: .4rem; border-bottom: 1px solid var(--rule); }
+.hot { color: var(--accent); }
+.b { font-weight: 400; }
+.pic svg { display: block; width: 100%; max-height: 62vh; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pic text { fill: var(--soft); font-size: 17px; }
+.pic .big { fill: var(--accent); font-size: 19px; font-weight: 400; }
+.pic [role=button] { cursor: pointer; }
+.pic [role=button]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+label { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; margin-top: .5rem; }
+label output { color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
+input[type=range] { grid-column: 1 / -1; width: 100%; height: 40px; accent-color: var(--accent); cursor: pointer; }
+.read label { align-items: center; margin: 0; padding: .3rem 0; border-bottom: 1px solid var(--rule); }
+.read span { white-space: nowrap; }
+.read input { width: 5rem; height: 44px; margin-right: .5rem; font: inherit; color: var(--accent); text-align: right; background: none; border: 0; border-bottom: 1px solid var(--ghost); border-radius: 0; }
+.finds li { display: grid; grid-template-columns: 1.7rem 1fr; padding: .35rem 0; }
+.finds li::before { content: "○"; color: var(--soft); }
+.finds .ok { color: var(--soft); }
+.finds .ok::before { content: "✓"; color: var(--accent); }
+.named { margin: .6rem 0; font-size: clamp(2.3rem, 5.5vw, 3.6rem); font-weight: 300; line-height: 1.1; color: var(--accent); }
+.formula { padding: 1rem 0; font-size: clamp(1.15rem, 2.6vw, 1.55rem); line-height: 1.4; border: solid var(--ink); border-width: 1px 0; }
+.meaning { margin-top: 1rem; display: grid; grid-template-columns: 6rem 1fr; row-gap: .55rem; }
+.meaning dt { color: var(--accent); font-weight: 400; }
+.lab > *, .side > * { max-width: 100%; }
+.tray { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+.tray button { min-height: 44px; padding: 0 .95rem; border: 1px solid var(--ghost); }
+.tray [aria-pressed=true] { border-color: var(--accent); color: #fff; background: var(--accent); }
+.bb { display: block; width: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.bb text { fill: var(--soft); font-size: 17px; }
+.bb .tiny { font-size: 11.5px; }
+.bb .tag { fill: var(--ink); font-size: 14px; font-weight: 400; }
+.bb .read { fill: var(--accent); font-size: 14px; font-weight: 400; }
+.desk { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; }
+.desk .do { margin-top: .6rem; }
+.desk .link { margin-top: .6rem; }
+.desk [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; }
+.status { min-height: 3.6rem; margin-top: .7rem; }
+.status b { font-size: 1.5rem; font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
+.chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; min-height: 44px; color: var(--soft); }
+.chosen label { display: flex; align-items: center; gap: .6rem; margin: 0; }
+select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); background: none; border: 0; border-bottom: 1px solid var(--ghost); border-radius: 0; }
+.typed { margin-top: .4rem; font-size: .9rem; color: var(--soft); }
+.typed summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+.typed form { display: flex; flex-wrap: wrap; gap: .8rem; }
+.typed input { width: 5rem; height: 44px; font: inherit; font-size: 1rem; color: var(--accent); background: none; border: 0; border-bottom: 1px solid var(--ghost); border-radius: 0; }
+.kit li { border-top: 1px solid var(--rule); }
+.kit label { display: flex; gap: .9rem; align-items: center; margin: 0; padding: .55rem 0; min-height: 48px; cursor: pointer; }
+.kit input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+.kit small { display: block; font-size: .88rem; line-height: 1.4; color: var(--soft); }
+.kit label:has(:checked) { color: var(--soft); }
+.brand { font-size: 1.9rem; font-weight: 300; color: var(--accent); }
+.start { display: block; margin: 2.2rem 0 1rem; }
+.start small { font-size: 1rem; color: var(--soft); }
+.start b { display: block; font-size: 3.4rem; font-weight: 300; line-height: 1.2; }
+.months li { padding: .7rem 0; border-top: 1px solid var(--rule); }
+.months b { font-weight: 400; }
+.months small { font-size: .9rem; color: var(--soft); }
+.months p { margin: 0; color: var(--soft); }
+.months .goal { border-color: var(--ink); }
+@media (max-width: 699px) {
+  .bench { gap: 1.2rem; }
+  .bench > div:has(.pic) { position: sticky; top: 0; z-index: 1; padding: .6rem 0 .5rem; background: var(--paper); }
+  .pic svg { max-height: 38vh; }
+}
+@media (min-width: 700px) {
+  #app { padding: 1.4rem clamp(2rem, 5vw, 4.5rem); }
+  .bench { grid-template-columns: 1.1fr 1fr; gap: clamp(2.2rem, 5vw, 4.5rem); align-items: center; }
+  h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+  .bench:has(.lab) { grid-template-columns: 1.55fr 1fr; gap: 2.4rem; align-items: start; align-content: start; }
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="sim.js"></script>
+<script src="board.js"></script>
+<script>
+{
+const app = document.getElementById("app");
+const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
+const KEY = "circuits-session-1";
+
+// The whole model: every LED takes 2.0 V, the resistor gets what is left, and that decides the flow.
+const LED = 2;
+const flow = (n, volts = 6, ohms = 470) => Math.max(0, (volts - n * LED) / ohms * 1000);
+const one = x => x.toFixed(1);
+
+// ---- The schematic. Current leaves the battery's +, crosses the top, comes down through the LEDs. ----
+const SPOTS = [[105, 50, "before the resistor"], [335, 50, "between the resistor and LED A"], [390, 168, "between the two LEDs"], [230, 280, "on the way back"]];
+function schematic(o) {
+  const n = o.n ?? 2, mA = o.on ? flow(n, o.volts, o.ohms) : 0, glow = Math.min(1, mA / 10);
+  const ys = [[], [165], [112, 222], [95, 165, 235]][n];
+  const mark = (id, x, y, w, h, name) => o.parts ? `<g role="button" tabindex="0" data-p="${id}" aria-label="measure the voltage across ${name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#24598c" fill-opacity="${o.seen?.includes(id) ? 0 : .08}" stroke="#24598c" stroke-opacity="${o.seen?.includes(id) ? .25 : .7}" stroke-dasharray="3 5"/></g>` : "";
+  const v = (id, x, y, t, a = "start") => o.seen?.includes(id) ? `<text class="big" x="${x}" y="${y}" text-anchor="${a}">${t}</text>` : "";
+  return `<svg viewBox="0 0 460 330" role="${o.parts || o.spots ? "group" : "img"}" aria-label="A battery, a resistor and ${n} LED${n === 1 ? "" : "s"} in one loop">
+    <path d="M70 150V50H390V280H70V180" stroke="#1b1b1b" stroke-width="2"/>
+    <path d="M46 150H94M57 180H83" stroke="#1b1b1b" stroke-width="2.6"/><rect x="66" y="152" width="8" height="26" fill="#f6f5f1"/>
+    <text x="100" y="146">+</text><text x="100" y="172">${o.volts ?? 6} V</text>
+    <rect x="185" y="36" width="90" height="28" fill="#f6f5f1" stroke="#1b1b1b" stroke-width="2"/><text x="230" y="92" text-anchor="middle">${o.ohms ?? 470} Ω</text>
+    ${ys.map((y, i) => `<circle cx="390" cy="${y}" r="36" fill="#e2402f" opacity="${mA ? .1 + glow * .45 : 0}"/>
+      <path d="M374 ${y - 14}H406L390 ${y + 14}Z" fill="${mA ? "#c2362b" : "#f6f5f1"}" stroke="#1b1b1b" stroke-width="2"/><path d="M374 ${y + 14}H406" stroke="#1b1b1b" stroke-width="2.6"/>
+      <text x="344" y="${y + 6}" text-anchor="end">LED ${"ABC"[i]}</text>`).join("")}
+    ${mark("bat", 34, 132, 104, 66, "the battery")}${mark("res", 172, 24, 116, 52, "the resistor")}${n === 2 ? mark("a", 290, 82, 140, 60, "LED A") + mark("b", 290, 192, 140, 60, "LED B") : ""}
+    ${v("bat", 100, 218, "6.0 V", "middle")}${v("res", 230, 18, "2.0 V", "middle")}${v("a", 280, 118, "2.0 V", "end")}${v("b", 280, 228, "2.0 V", "end")}
+    ${(o.spots ? SPOTS : []).map(([x, y, name], i) => `<g role="button" tabindex="0" data-s="${i}" aria-label="${o.cutting ? "cut the wire" : "measure the current"} ${name}">
+      <circle cx="${x}" cy="${y}" r="26" fill="#fff" fill-opacity="0"/>${o.cut === i ? `<circle cx="${x}" cy="${y}" r="12" fill="#f6f5f1"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="#c2362b" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="9" fill="${o.seen.includes(i) ? "#24598c" : "#f6f5f1"}" stroke="#24598c" stroke-width="2"/>`}</g>
+      ${o.seen.includes(i) && !o.cutting ? `<text class="big" x="${[105, 335, 372, 230][i]}" y="${[28, 28, 174, 312][i]}" text-anchor="${i === 2 ? "end" : "middle"}">4.3 mA</text>` : ""}`).join("")}</svg>`;
+}
+// Makes an SVG part work by tap and by keyboard, and keeps the focus after a redraw.
+function tap(attr, fn) {
+  all(`[data-${attr}]`).forEach(g => {
+    const go = () => { const k = g.dataset[attr]; fn(k); $(`[data-${attr}="${k}"]`)?.focus({ preventScroll: true }); };
+    g.onclick = go;
+    g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+}
+
+// ---- The breadboard, top half: two long rails, then columns 1 to 14 of five joined holes. ----
+const cx = c => 26 + c * 29, ry = r => 96 + r * 25;
+const STEPS = [
+  ["Switch the battery box off. Push its red wire into the + rail and its black wire into the − rail.", "Each rail is one long strip of metal under the holes, so every hole along it is the battery."],
+  ["Run a wire from the + rail to column 3.", "The five holes in a column are joined underneath. Different columns are not."],
+  ["Bend the resistor's legs down and push them into columns 3 and 8.", "Look for yellow, violet, brown, or yellow, violet, black, black. That's 470 Ω. Either way round is fine."],
+  ["Push in LED A: long leg in column 8, short leg in column 9.", "An LED only lets current through one way. The long leg goes towards the +."],
+  ["Push in LED B: long leg in column 9, short leg in column 10.", "Both LEDs have a leg in column 9. That shared column is the wire between them."],
+  ["Run a wire from column 10 to the − rail.", "Trace it with a finger: + rail, resistor, A, B, − rail. One loop."],
+  ["Switch on.", "Did you guess right?"]
+];
+function board(step) {
+  const used = [null, null, [3], [3, 8], [3, 8, 9], [3, 8, 9, 10], [3, 8, 9, 10]][Math.min(step, 6)] || [], lit = step >= 6;
+  const cols = step >= 1 ? [...new Set([3, ...used])] : [];
+  const led = (a, row, name) => { const x = (cx(a) + cx(a + 1)) / 2; return `<path d="M${cx(a)} ${ry(row)}V222H${x - 5}M${cx(a + 1)} ${ry(row)}V222H${x + 5}" stroke="#66645f" stroke-width="2"/>${lit ? `<circle cx="${x}" cy="236" r="26" fill="#e2402f" opacity=".3"/>` : ""}<circle cx="${x}" cy="236" r="12" fill="${lit ? "#e2402f" : "#e2a59f"}" stroke="#c2362b" stroke-width="1.5"/><text x="${x}" y="272" text-anchor="middle">${name}</text>`; };
+  return `<svg viewBox="0 0 460 286" role="img" aria-label="The breadboard after step ${step + 1}">
+    <rect x="8" y="8" width="444" height="270" rx="10" fill="#fff" stroke="#d9d7d1"/>
+    <path d="M44 30H434" stroke="#c2362b" stroke-width="${step >= 0 ? 9 : 1}" stroke-opacity=".22"/><path d="M44 56H434" stroke="#24598c" stroke-width="9" stroke-opacity=".22"/>
+    <text x="20" y="36">+</text><text x="20" y="62">−</text>
+    ${cols.map(c => `<path d="M${cx(c)} ${ry(0)}V${ry(4)}" stroke="#24598c" stroke-width="13" stroke-opacity=".14"/>`).join("")}
+    ${Array.from({ length: 14 }, (_, i) => i + 1).map(c => `<text x="${cx(c)}" y="83" text-anchor="middle" style="font-size:13px">${c}</text>${[30, 56, ...[0, 1, 2, 3, 4].map(ry)].map(y => `<circle cx="${cx(c)}" cy="${y}" r="2.6" fill="#8b8983"/>`).join("")}`).join("")}
+    ${step >= 0 ? `<path d="M452 30H${cx(14)}" stroke="#c2362b" stroke-width="4"/><path d="M452 56H${cx(14)}" stroke="#1b1b1b" stroke-width="4"/>` : ""}
+    ${step >= 1 ? `<path d="M${cx(3)} 30V${ry(0)}" stroke="#c2362b" stroke-width="4"/>` : ""}
+    ${step >= 2 ? `<path d="M${cx(3)} ${ry(2)}H${cx(8)}" stroke="#66645f" stroke-width="2"/><rect x="${cx(5.5) - 30}" y="${ry(2) - 9}" width="60" height="18" rx="7" fill="#e6d3ae" stroke="#8b8983"/><path d="M${cx(5.5) - 17} ${ry(2) - 8}v16" stroke="#e0b400" stroke-width="5" stroke-linecap="butt"/><path d="M${cx(5.5) - 5} ${ry(2) - 8}v16" stroke="#7d4fa0" stroke-width="5" stroke-linecap="butt"/><path d="M${cx(5.5) + 7} ${ry(2) - 8}v16" stroke="#7a4a21" stroke-width="5" stroke-linecap="butt"/>` : ""}
+    ${step >= 3 ? led(8, 4, "A") : ""}${step >= 4 ? led(9, 3, "B") : ""}
+    ${step >= 5 ? `<path d="M${cx(10)} 56V${ry(0)}" stroke="#1b1b1b" stroke-width="4"/>` : ""}</svg>`;
+}
+
+function shuffle(a) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// A question with one answer that fits. A wrong tap gets a question that leads back, never a cross.
+function pick(el, q, right) {
+  el.innerHTML = `<h2>${q.ask}</h2><div class="choices">${shuffle([q.right, ...q.others.map(o => o[0])]).map(t => `<button>${t}</button>`).join("")}</div><p class="found" aria-live="polite"></p>`;
+  const picks = [...el.querySelectorAll("button")], say = el.querySelector(".found");
+  picks.forEach(b => b.onclick = () => {
+    const other = q.others.find(o => o[0] === b.textContent);
+    if (other) { b.className = "out"; say.textContent = other[1]; return; }
+    picks.forEach(x => { x.disabled = true; x.className = x === b ? "right" : "out"; });
+    say.textContent = q.text;
+    right();
+  });
+}
+
+let labs = {};
+let at = -1, guess = null, step = -1, reads = {}, have = [];
+// What has to be on the table before the session starts. Ticks are kept.
+const KIT = [
+  ["meter", "a multimeter", "it must measure DC volts"], ["board", "a breadboard", "830 points is the usual size"], ["wires", "2 jumper wires", "for the breadboard"],
+  ["box", "a battery box for 4 AA, with a switch", "its two wires need bare ends"], ["cells", "4 AA batteries", "fresh ones, 1.5 V each"],
+  ["res", "a 470 Ω resistor", "yellow, violet, brown, or yellow, violet, black, black"], ["leds", "2 red LEDs of the same kind", "with one long leg and one short"], ["paper", "pen and paper", "for the working"]
+];
+const GUESS = ["LED A, the first one", "LED B, the second one", "the same"];
+
+const screens = [
+  { left: `<div class="pic">${schematic({ on: false })}</div>`,
+    right: `<h1>Two identical LEDs, one after the other. Which will be brighter?</h1>
+      <p class="soft">The current leaves the battery's +, goes through the resistor, then A, then B, and back to the battery.</p>
+      <div class="choices part">${GUESS.map((g, i) => `<button data-g="${i}">${g}</button>`).join("")}</div><p class="found" aria-live="polite"></p>`,
+    wire(ready) {
+      const mark = () => { all("[data-g]").forEach(b => b.className = guess === null ? "" : Number(b.dataset.g) === guess ? "right" : "out"); if (guess !== null) { $(".found").textContent = "Keep it in mind, and your reason too. Now switch it on."; ready(); } };
+      all("[data-g]").forEach(b => b.onclick = () => { guess = Number(b.dataset.g); save(); mark(); });
+      mark();
+    } },
+
+  { left: `<div class="pic"></div>`,
+    right: `<h2 id="say">Switch it on and look.</h2><p class="soft" id="sub"></p><button class="do" id="go">switch on</button><div class="part" id="q" hidden></div>`,
+    wire(ready) {
+      const s = { on: false, seen: [], spots: false, cutting: false, cut: null };
+      const cuts = new Set();
+      const draw = () => { $(".pic").innerHTML = schematic({ ...s, on: s.on && s.cut === null }); tap("s", k => s.cutting ? cut(Number(k)) : measure(Number(k))); };
+      const measure = i => {
+        if (!s.seen.includes(i)) s.seen.push(i);
+        draw();
+        if (s.seen.length === SPOTS.length && $("#q").hidden) {
+          $("#q").hidden = false; $("#sub").textContent = "mA is milliamps: how much current passes that point.";
+          pick($("#q"), { ask: "So what does LED A do to the current?", right: "it passes all of it on", text: "Nothing is used up. As much comes back to the battery as left it. One last test: cut the wire at any circle.",
+            others: [["it uses some of it up", "Then what would you read just after it?"], ["it slows it down, so B gets less", "Compare the reading before A with the one after it. Is there less?"]] },
+            () => { s.cutting = true; $("#say").textContent = "Cut the wire anywhere."; $("#sub").textContent = "Try it before the LEDs, between them and after them."; draw(); });
+        }
+      };
+      const cut = i => {
+        s.cut = s.cut === i ? null : i; if (s.cut !== null) cuts.add(i);
+        draw();
+        $("#say").textContent = s.cut === null ? "Mended. Both are back." : "Both go out at once.";
+        $("#sub").textContent = s.cut === 3 ? "This cut comes after both LEDs, and they still go out. There is no first and last in a loop." : "Tap the cut to mend it, or cut somewhere else.";
+        if (cuts.size >= 1) ready();
+      };
+      $("#go").onclick = () => {
+        s.on = s.spots = true; $("#go").hidden = true;
+        $("#say").textContent = "They are the same.";
+        $("#sub").textContent = `${guess === 2 ? "As you guessed. But why?" : guess === null ? "Why?" : "Most people expect a difference. Why isn't there one?"} Tap the four circles to measure the current there.`;
+        draw();
+      };
+      draw();
+    } },
+
+  { left: `<div class="pic"></div>`,
+    right: `<h2>The current is the same everywhere. So what do the LEDs use?</h2><p class="soft">Put the meter across each part instead, one side to the other. Tap all four.</p><div class="part" id="q" hidden></div>`,
+    wire(ready) {
+      const seen = [];
+      const draw = () => { $(".pic").innerHTML = schematic({ on: true, parts: true, seen }); tap("p", k => {
+        if (!seen.includes(k)) seen.push(k);
+        draw();
+        if (seen.length === 4 && $("#q").hidden) { $("#q").hidden = false; pick($("#q"), { ask: "Look at the four numbers. What do you notice?", right: "the three parts add up to the battery", text: "2 + 2 + 2 = 6. The battery's push gets shared out round the loop, with nothing left over.",
+          others: [["every part always gets 2 V", "It does here. If you took LED B out, where would its 2 V go?"], ["the push shrinks the further you go", "Is there less across B than across A?"]] }, ready); }
+      }); };
+      draw();
+    } },
+
+  { left: `<h1>Your turn, on paper.</h1><p>Take LED B out and close the gap, so the loop is the battery, the resistor and LED A.</p>
+      <p>The battery still pushes with 6 V, and a lit red LED still takes 2 V.</p><p>This resistor has its own rule: every volt across it drives 2.1 mA through it.</p><p class="b">How much current flows now?</p>
+      <div class="part"><button class="link">show me how to start</button><p class="soft" id="hint" hidden>Start with the push. Six volts go round the loop and the LED takes two. How many are left for the resistor?</p></div>`,
+    right: `<div id="q"><p class="soft">Take your time. The page will wait.</p><button class="do">I have a number</button></div>`,
+    wire(ready) {
+      $(".link").onclick = e => { $("#hint").hidden = false; e.currentTarget.hidden = true; };
+      $(".do").onclick = () => pick($("#q"), { ask: "What did you get?", right: "about 8.5 mA", text: "",
+        others: [["about 4.3 mA", "That was with two LEDs. Does the resistor still get only 2 V?"], ["about 12.8 mA", "That gives the resistor all 6 V. Doesn't the LED take some?"], ["about 2.1 mA", "That's what one volt drives. How many volts does the resistor get?"]] },
+        () => {
+          $("#q").innerHTML = `<h2>Yes, about 8.5 mA. Compare it line by line.</h2><table style="margin-top:1rem"><tbody>
+            <tr><td class="soft">the battery's push</td><td>6 V</td></tr><tr><td class="soft">the LED takes</td><td>2 V</td></tr><tr><td class="soft">left for the resistor</td><td>6 − 2 = 4 V</td></tr><tr><td class="soft">the current</td><td class="hot b">4 × 2.1 ≈ 8.5 mA</td></tr></tbody></table>
+            <p class="found">Exactly, it's 4 ÷ 470 = 0.0085 A. Twice the push across the resistor, twice the current. So one LED alone is brighter than two in line.</p>`;
+          ready();
+        });
+    } },
+
+  { left: `<div class="pic"></div><p class="soft" id="two" aria-live="polite"></p>`,
+    right: `<h2>Now you're in charge of the loop. Can you do these three things?</h2>
+      <ul class="finds part"><li data-f="dark">make every LED go dark without cutting a wire</li><li data-f="three">light three LEDs</li><li data-f="ten">get 10 mA through one LED, within half a milliamp</li></ul>
+      <div class="part"><label>Battery<output id="volts-out"></output><input id="volts" type="range" min="3" max="9" step="1.5"></label>
+      <label>LEDs in line<output id="n-out"></output><input id="n" type="range" min="1" max="3" step="1"></label>
+      <label>Resistor<output id="ohms-out"></output><input id="ohms" type="range" min="0" max="5" step="1"></label></div><p class="found" aria-live="polite"></p>`,
+    wire(ready) {
+      const OHMS = [220, 330, 390, 470, 680, 1000], c = { volts: 6, n: 2, ohms: 470 };
+      $("#volts").value = 6; $("#n").value = 2; $("#ohms").value = 3;
+      const show = () => {
+        const mA = flow(c.n, c.volts, c.ohms), left = c.volts - c.n * LED;
+        $("#volts-out").textContent = c.volts + " V"; $("#n-out").textContent = c.n; $("#ohms-out").textContent = c.ohms + " Ω";
+        $(".pic").innerHTML = schematic({ on: true, ...c });
+        $("#two").textContent = left > 0 ? `${one(left)} V left for the resistor, so ${one(mA)} mA flows.${mA > 20 ? " That's more than a small LED should carry for long." : ""}` : `The LEDs want ${c.n * LED} V and the battery has ${c.volts} V. Nothing is left to push a current. Real LEDs may still glow very faintly.`;
+        return mA;
+      };
+      const turn = () => {
+        Object.assign(c, { volts: Number($("#volts").value), n: Number($("#n").value), ohms: OHMS[$("#ohms").value] });
+        const mA = show(), ok = f => { $(`[data-f=${f}]`).className = "ok"; };
+        if (!mA) ok("dark");
+        if (c.n === 3 && mA) ok("three");
+        if (c.n === 1 && Math.abs(mA - 10) <= .5) ok("ten");
+        if (all(".finds .ok").length === 3) { $(".found").textContent = "The LEDs take their share first. The resistor gets the rest, and that rest sets the current."; ready(); }
+      };
+      ["volts", "n", "ohms"].forEach(id => $("#" + id).oninput = turn);
+      show();
+    } },
+
+  { left: `<p class="soft">You found two facts. These are their names:</p><p class="named">current</p><p>How much flows past a point. It is the same all the way round a loop, because it has nowhere else to go.</p>
+      <p class="named" style="margin-top:1.6rem">voltage</p><p>The push from one side of a part to the other. Round a loop, the parts share out all of the battery's.</p>`,
+    right: `<p class="soft">Yours, written down:</p><p class="formula" style="margin-top:.8rem">6 − <span class="hot">2</span> − <span class="hot">2</span> − <span class="hot">2</span> = 0</p>
+      <dl class="meaning"><dt>6</dt><dd>volts: what the battery adds</dd><dt>2, 2, 2</dt><dd>what the resistor, A and B take</dd><dt>0</dt><dd>you are back where you started</dd></dl>
+      <p class="soft part">Go round any loop in any circuit and it comes to zero. Books call this Kirchhoff's voltage law. That the current isn't used up is the other half, Kirchhoff's current law. In session 4 the loop gets branches, and you'll need both.</p>` },
+
+  { left: `<div class="lab"></div>`,
+    right: `<div class="side"><h2>Now build it yourself, on the practice board.</h2><p class="soft">Holes with the same number are joined, a to e together and f to j together. The gap keeps the two halves apart.</p>
+      <ul class="finds part"><li data-f="glow">light two LEDs in one loop, with the resistor</li><li data-f="three">measure the volts across the resistor and across each LED</li><li data-f="gone">pull out one LED while it's on, but first say what will happen</li></ul><p class="found" aria-live="polite"></p><button class="link" id="skip">skip this page</button></div>`,
+    wire(ready) {
+      const seen = new Set();
+      let lit = false;
+      const ok = f => { $(`[data-f=${f}]`).className = "ok"; };
+      Board.create($(".lab"), { id: "s1", tools: ["wire", "res", "led", "volt"], saved: labs.s1, save: x => { labs.s1 = x; save(); }, change({ parts, on, sol, probes }) {
+        const leds = parts.filter(p => p.kind === "led"), res = parts.find(p => p.kind === "res"), amps = leds.map(p => sol.amps[p.id] || 0);
+        const together = on && leds.length === 2 && res && amps.every(a => a > .001 && Math.abs(a - amps[0]) < a * .01) && Math.abs(Math.abs(sol.amps[res.id]) - amps[0]) < amps[0] * .01;
+        if (together) { lit = true; ok("glow"); }
+        if (together && probes) {
+          const [x, y] = probes.map(sol.root);
+          for (const p of [res, ...leds]) { const [a, b] = [sol.root(p.a), sol.root(p.b)]; if (a === x && b === y || a === y && b === x) seen.add(p.id); }
+          if ([res, ...leds].every(p => seen.has(p.id))) { ok("three"); $(".found").textContent = "Three shares of about 2 V each. Together they make the battery's 6."; }
+        }
+        if (lit && on && leds.length === 1 && !(amps[0] > .0003)) ok("gone");
+        if (all(".finds .ok").length === 3) { $(".found").textContent = "Pull either LED and the other goes out too: one gap stops the current everywhere. Now do it with real parts."; $("#skip").hidden = true; ready(); }
+      } });
+      $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
+    } },
+
+  { left: `<div class="pic"></div>`,
+    right: `<p class="soft">At the bench: breadboard, battery box, 470 Ω resistor, two red LEDs, wires</p><h2 id="s" style="margin-top:.6rem"></h2><p class="soft" id="why"></p><button class="do" id="fwd"></button><button class="link" id="bwd">one step back</button>
+      <div id="ask" hidden><button class="do" id="yes">both glow</button><button class="do" id="no">nothing happens</button><div class="found" id="help" aria-live="polite"></div></div><p class="part"><button class="link" id="skip">no parts yet, carry on</button></p>`,
+    wire(ready) {
+      if (step < 0) step = 0;
+      const draw = () => {
+        const last = step === STEPS.length - 1;
+        $(".pic").innerHTML = board(step);
+        $("#s").textContent = `${step + 1}. ${STEPS[step][0]}`; $("#why").textContent = STEPS[step][1];
+        $("#fwd").textContent = "done, next step"; $("#fwd").hidden = last; $("#bwd").hidden = !step; $("#ask").hidden = !last; $("#help").textContent = "";
+        save();
+      };
+      $("#fwd").onclick = () => { step++; draw(); };
+      $("#bwd").onclick = () => { step--; draw(); };
+      $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
+      $("#yes").onclick = () => { $("#help").textContent = "That's your first circuit. Now pull one LED out and say what will happen before you look."; $("#skip").hidden = true; ready(); };
+      $("#no").onclick = () => { $("#help").innerHTML = "Good, now you get to find a fault. Switch off after each check.<ol class='finds'><li>Is either LED the wrong way round? Turn one, then the other.</li><li>Does LED B's long leg share column 9 with LED A's short leg?</li><li>Are both wires in the rails you think they are?</li><li>Is the battery really giving 6 V? Measure across the rails.</li></ol>"; };
+      draw();
+    } },
+
+  { left: `<h1>Now measure your own loop.</h1><p>Set the meter to DC volts, leave the LEDs lit, and touch the two probes to the two ends of each part.</p><p class="soft">Say each number before you look. Yours won't be exactly 2.0: LEDs vary, and fresh batteries give more than 6 V.</p>`,
+    right: `<div class="read">${[["bat", "across the + and − rails"], ["res", "across the resistor"], ["a", "across LED A"], ["b", "across LED B"]].map(([id, t]) => `<label for="r-${id}">${t}<span><input id="r-${id}" data-r="${id}" inputmode="decimal" autocomplete="off">V</span></label>`).join("")}</div><p class="found" id="sum" aria-live="polite"></p><button class="link" id="skip">skip for now</button>`,
+    wire(ready) {
+      const sum = () => {
+        const [b, r, x, y] = ["bat", "res", "a", "b"].map(k => parseFloat((reads[k] || "").replace(",", ".")));
+        if (![b, r, x, y].every(Number.isFinite)) { $("#sum").textContent = ""; return; }
+        const t = r + x + y, off = Math.abs(t - b), n = v => v.toFixed(2);
+        $("#sum").textContent = `Your three parts add up to ${n(t)} V, and your battery gives ${n(b)} V. ` + (off <= .1 ? `So it holds on your bench too. Your resistor's ${n(r)} V means about ${one(r / 470 * 1000)} mA is flowing.` : "What could explain the gap? Measure all four again with the LEDs lit, and check that each probe touches only the part you mean.");
+        if (off <= .1) { $("#skip").hidden = true; ready(); }
+      };
+      all("[data-r]").forEach(i => { i.value = reads[i.dataset.r] || ""; i.oninput = () => { reads[i.dataset.r] = i.value; save(); sum(); }; });
+      $("#skip").onclick = () => { $("#skip").hidden = true; ready(); };
+      sum();
+    } },
+
+  { left: `<h1>LED B gets everything LED A got.</h1><p>Say it aloud, as you would to a friend: why? And what do the LEDs use, if they don't use up the current?</p><button class="do">I've said it</button>`,
+    right: `<div id="own" hidden><p class="soft">Something like:</p><p>It's one loop, so whatever passes A has to pass B. What each part takes is a share of the battery's push, and the shares add up to all of it.</p>
+      <div class="part"><p class="soft">If you keep one thing from today:</p><h2 class="hot">The current goes all the way round. The push gets shared out.</h2></div>
+      <p class="soft part">Next time: double the resistor. Is the LED half as bright?</p></div>`,
+    wire(ready) { $(".do").onclick = e => { $("#own").hidden = false; e.currentTarget.hidden = true; ready(); }; } }
+];
+
+const stages = [["ramp-up · two weeks", "The rules of the loop", "Predict how fast a capacitor drains, then time it."], ["stage 1 · four builds", "Switch and time", "A light organ that plays the note you predicted."], ["stage 2 · four builds", "Sense and push", "Clap, and a motor starts."]];
+function home() {
+  at = -1; save();
+  app.innerHTML = `<div class="bench"><div><p class="brand">circuits</p><p class="soft" style="margin:0">build it, and know why it works</p>
+      <button class="start" id="start"><small>ramp-up</small><b>session 1</b><span class="soft">one loop, two LEDs, about 30 minutes</span></button><button class="link" id="free">open the practice board</button><p class="soft">Session 1 is ready. The others follow one at a time.</p></div>
+    <ol class="months">${stages.map(([w, n, e]) => `<li><small>${w}</small><br><b>${n}</b><p>${e}</p></li>`).join("")}<li class="goal"><small>stage 3 · count and think</small><h2>Design a circuit of your own. Predict what it will do. Then build it, and be right.</h2></li></ol></div>`;
+  $("#start").onclick = prep;
+  $("#free").onclick = bench;
+}
+function bench() {
+  at = -1; save();
+  app.innerHTML = `<div class="top"><span>circuits</span><span>practice board</span></div>
+    <div class="bench"><div class="lab"></div><div class="side"><h1>Build anything.</h1><p class="soft">Pick a part, tap two holes, switch on. Nothing here can hurt you, so burn an LED if you like.</p>
+      <div class="part"><h2>Find the fault</h2><p class="soft">A loop with one broken part. It looks fine from the outside, so you'll need the voltmeter.</p><button class="do" id="hunt">give me a broken one</button></div>
+      <p class="soft part">These parts are ideal ones. Real LEDs, batteries and resistors vary a little, and real wires come loose.</p></div></div>
+    <div class="bottom"><button class="back">back</button></div>`;
+  const b = Board.create($(".lab"), { id: "free", tools: ["wire", "res", "led", "cap", "volt", "amm", "ohm"], values: true, battery: true, saved: labs.free, save: x => { labs.free = x; save(); } });
+  $("#hunt").onclick = () => { b.hunt(); $(".lab").scrollIntoView({ block: "nearest" }); };
+  $(".back").onclick = home;
+  scrollTo(0, 0);
+}
+function prep() {
+  at = -1; save();
+  app.innerHTML = `<div class="top"><span>circuits</span><span>ramp-up · session 1</span></div>
+    <div class="bench"><div><h1>Before you start</h1><p>Put these on the table. Tick what you have.</p><p class="found" id="left" aria-live="polite"></p><button class="link" id="copy">copy what's missing</button>
+      <p class="soft part">No parts yet? You can still do the first seven pages, which end on a practice board, and come back for the bench.</p></div>
+    <ul class="kit">${KIT.map(([id, t, s]) => `<li><label for="k-${id}"><input type="checkbox" id="k-${id}" data-k="${id}"${have.includes(id) ? " checked" : ""}><span>${t}<small>${s}</small></span></label></li>`).join("")}</ul></div>
+    <div class="bottom"><button class="back">back</button><button id="next"></button></div>`;
+  const missing = () => KIT.filter(k => !have.includes(k[0]));
+  const count = () => {
+    const m = missing().length;
+    $("#left").textContent = m ? `${m} of ${KIT.length} still to get.` : "Everything is here.";
+    $("#copy").hidden = !m; $("#copy").textContent = "copy what's missing"; $("#next").textContent = m ? "start without them" : "start";
+  };
+  all("[data-k]").forEach(b => b.onchange = () => { have = have.filter(k => k !== b.dataset.k); if (b.checked) have.push(b.dataset.k); save(); count(); });
+  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText(missing().map(k => k[1]).join("\n")); $("#copy").textContent = "copied"; } catch { $("#copy").textContent = "couldn't copy here"; } };
+  $(".back").onclick = home;
+  $("#next").onclick = () => show(0);
+  count(); scrollTo(0, 0);
+}
+function show(i) {
+  at = i; save();
+  const s = screens[at], last = at === screens.length - 1;
+  app.innerHTML = `<div class="top"><span>circuits</span><span>ramp-up · session 1</span></div>
+    <div class="ticks" role="img" aria-label="Page ${at + 1} of ${screens.length}">${screens.map((_, n) => `<i class="${n <= at ? "on" : ""}"></i>`).join("")}</div>
+    <div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
+    <div class="bottom"><button class="back">back</button><button id="next">${last ? "done" : "next"}</button></div>`;
+  const next = $("#next");
+  if (s.wire) { next.style.visibility = "hidden"; s.wire(() => { next.style.visibility = "visible"; }); }
+  $(".back").onclick = () => at ? show(at - 1) : prep();
+  next.onclick = () => last ? home() : show(at + 1);
+  scrollTo(0, 0);
+}
+function stored() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+const state = () => ({ v: 2, at, guess, step, reads, have, labs });
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} }
+const boot = d => { const s = { ...stored(), ...d }; guess = s.guess ?? null; step = s.step ?? -1; reads = s.reads || {}; have = s.have || []; labs = s.labs || {}; if (!s.v && s.at >= 6) s.at++; s.at >= 0 && s.at < screens.length ? show(s.at) : home(); };
+const hot = window.claude?.hot;
+hot?.snapshot?.(state);
+hot?.ready ? hot.ready(d => boot(d || {})) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
