@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.3.0 · How much flows? (2026-12-22)
+
+**What's new for you**
+
+- Session 2: double the resistor, and find out what halves and what doesn't.
+- A test of your own eye: is half the light half as bright?
+- Work out the right resistor for an LED on paper, then get close with the ones on the practice board.
+- It works without parts. The bench waits on the home page.
+
+**What we're testing**
+
+- Can you choose a resistor for an LED without looking the rule up?
+
+**Known gaps**
+
+- Sessions 3 to 6 and the builds aren't written yet.
+
 ## 0.2.1 · The bench can wait (2026-12-22)
 
 **What's new for you**

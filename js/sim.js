@@ -86,6 +86,6 @@ const Sim = (() => {
     const v = solve({ ...c, on: false }, {}, 1, true).volts(c.probes[0]), r = v / ((.4 - v) * 1e-4);
     return r > 2e7 || r < 0 ? Infinity : r;
   }
-  return { LEDS, BATTERY, net, joined, solve, ohms, works };
+  return { LEDS, LED: { NVT, RS, AT }, BATTERY, net, joined, solve, ohms, works };
 })();
 if (typeof module !== "undefined") module.exports = Sim;

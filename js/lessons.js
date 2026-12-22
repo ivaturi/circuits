@@ -1,4 +1,4 @@
-// The course: six ramp-up sessions, then twelve builds in three stages. Session 1 itself is in session1.js.
+// The course: six ramp-up sessions, then twelve builds in three stages. Written ones are in session1.js and so on.
 const Lessons = (() => {
   // Each stage: name, what it's about, how it ends, what its lessons are called, and the lessons.
   const stages = [
@@ -13,7 +13,7 @@ const Lessons = (() => {
       ["Electronic dice", "logic and counting"], ["Steady 5 V supply", "regulation"], ["A microcontroller joins in", "software takes over a part"], ["Your own design", "idea, schematic, solder"]]]
   ];
   // Only written lessons are here; the course page lists the rest.
-  const list = [typeof Session1 !== "undefined" ? Session1 : require("./session1.js")];
+  const list = typeof Session1 !== "undefined" ? [Session1, Session2] : [require("./session1.js"), require("./session2.js")];
   // Where lesson n sits: its stage, its title there, and what it's called, such as "session 1" or "build 3". Builds are numbered straight through.
   function place(n) {
     let i = n - 1, s = 0;
