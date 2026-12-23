@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -120,6 +120,8 @@
       ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
       <p class="section">version</p>
       ${row("#versions", `circuits ${VERSION}`, "release notes")}
+      <p class="section">more apps</p>
+      ${row("/", "launchpad", "open")}
       <p class="section">sources</p>
       <p class="small-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
       <p class="small-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
