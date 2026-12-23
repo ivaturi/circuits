@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.4.0 · Themes, light and dark (2026-12-23)
+
+**What's new for you**
+
+- Circuits wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Circuits as it was.
+- What you tap and measure stays blue in all of them, because red already means the + side and a lit LED. The breadboard stays light in the dark, so a black wire is still black.
+- Circuits follows the launchpad, so a theme you pick there shows up here. To give Circuits its own, choose one in settings under "theme".
+- A sun at the top right of the home screen switches Circuits between light and dark. It is filled in dark.
+- When you answer a question, the right answer no longer fades with the others.
+
+**What we're testing**
+
+- Are the drawings as easy to read in the dark as in the light?
+
+**Known gaps**
+
+- If you open Circuits from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Circuits' settings there.
+- The choice is kept on each device, not in the gist.
+- Checked in a simulated phone and iPad only.
+
 ## 0.3.2 · Back to the launchpad (2026-12-23)
 
 **What's new for you**

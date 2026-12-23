@@ -1,7 +1,22 @@
 @font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #66645f; --ghost: #c8c6c0; --rule: #d9d7d1; --faint: #8b8983; --accent: #24598c; --red: #c2362b; }
+/* The built-in look, the simple theme. /themes.css on the launchpad's site is loaded after this file and sets the same names for the theme in use. */
+:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; }
+[data-mode=dark] { color-scheme: dark; --paper: #1a1a19; --ink: #efeeea; --soft: #a5a39d; }
+/* Circuits' own colors. The accent is blue in every theme, because red already means the + side and a lit LED. lit and glow: an LED in the circuit diagrams.
+   board and groove: the breadboard, a real thing, so it stays light in the dark. Its wires and parts keep their real colors, which the lessons name. */
+html { --noise: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  --serif: "Fraunces", Georgia, serif; --lit: #c2362b; --glow: #e2402f; --board: #fff; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b);
+  --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: color-mix(in srgb, var(--soft) 50%, var(--paper)); --rule: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+html[data-mode=dark] { --lit: #ff6a4d; --glow: #ff5a3c; }
+html[data-theme=autumn] { --accent: #1d5284; --board: #fffaf2; }
+html[data-theme=autumn][data-mode=dark] { --accent: #a5cdec; --board: #ecdfcd; }
+html[data-theme=ocean] { --accent: #0b57a4; --board: #fbfefd; }
+html[data-theme=ocean][data-mode=dark] { --accent: #8ec5fa; --board: #dce8e7; }
+html[data-theme=simple] { --accent: #24598c; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --groove: #ebe9e3; }
+html[data-theme=simple][data-mode=dark] { --accent: #8dbde8; --soft: #a5a39d; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --board: #dedcd6; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b); }
+html { background: var(--paper); }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
-body { background: var(--paper); color: var(--ink); font: 300 1.0625rem/1.6 "Inter", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+body { position: relative; color: var(--ink); font: 300 1.0625rem/1.6 "Inter", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; text-align: left; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -39,6 +54,7 @@ td { height: 2.4rem; padding-right: .4rem; border-bottom: 1px solid var(--rule);
 .b { font-weight: 400; }
 .pic svg { display: block; width: 100%; max-height: 62vh; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .pic text { fill: var(--soft); font-size: 17px; }
+.pic .face text { fill: #66645f; }
 .pic .big { fill: var(--accent); font-size: 19px; font-weight: 400; }
 .pic [role=button] { cursor: pointer; }
 .pic [role=button]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
@@ -61,17 +77,18 @@ input[type=range] { grid-column: 1 / -1; width: 100%; height: 40px; accent-color
 .lab > *, .side > * { max-width: 100%; }
 .tray { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
 .tray button { min-height: 44px; padding: 0 .95rem; border: 1px solid var(--ghost); }
-.tray [aria-pressed=true] { border-color: var(--accent); color: #fff; background: var(--accent); }
+.tray [aria-pressed=true] { border-color: var(--accent); color: var(--paper); background: var(--accent); }
 .bb { display: block; width: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
-.bb text { fill: var(--soft); font-size: 17px; }
+.bb text { fill: #66645f; font-size: 17px; }
 .bb .tiny { font-size: 11.5px; }
-.bb .tag { fill: var(--ink); font-size: 14px; font-weight: 400; }
-.bb .read { fill: var(--accent); font-size: 14px; font-weight: 400; }
+.bb .tag { fill: #1b1b1b; font-size: 14px; font-weight: 400; }
+.bb .read { fill: #24598c; font-size: 14px; font-weight: 400; }
 .desk { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; }
 .desk .do { margin-top: .6rem; }
 .desk .link { margin-top: .6rem; }
 .desk [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 button:disabled { opacity: .4; cursor: default; }
+.choices .right:disabled { opacity: 1; }
 .status { min-height: 3.6rem; margin-top: .7rem; }
 .status b { font-size: 1.5rem; font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; min-height: 44px; color: var(--soft); }
@@ -148,11 +165,32 @@ select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); ba
 .version ul { margin-top: .5rem; padding-left: 3.4rem; font-size: .95rem; color: var(--soft); }
 .version li + li { margin-top: .5rem; }
 
+/* Themes (0.4) */
+/* The paper's grain. */
+body::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--grain, 0); pointer-events: none; background: var(--noise); }
+/* The sun switches between light and dark, and is filled in dark. Its right edge lines up with the page's. */
+#mode { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -11px 0 auto; }
+#mode svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+[data-mode=dark] #mode circle { fill: currentColor; }
+/* Settings: each theme's name is in its own typeface, with no samples. */
+.themes small { display: block; margin-top: .1rem; font-size: .85rem; line-height: 1.4; color: var(--soft); }
+.themes b { font-weight: inherit; }
+.themes [data-theme-pick=autumn] b, .themes [data-theme-pick=ocean] b { font-family: var(--serif); }
+.themes [aria-checked=true] b { font-weight: 600; }
+/* Autumn and ocean: the serif for names, headlines and questions. Numbers, formulas and drawings keep the plain typeface. */
+html:not([data-theme=simple]) {
+  & .brand { font-family: var(--serif); font-weight: 900; line-height: 1.3; letter-spacing: -.03em; }
+  & .start b { font-family: var(--serif); font-weight: 900; letter-spacing: -.035em; }
+  & h1, & .named { font-family: var(--serif); font-weight: 800; letter-spacing: -.025em; }
+  & h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.015em; }
+  & .version h2 { font: 400 1rem/1.4 var(--text); letter-spacing: 0; }
+}
 
 /* On a phone the picture stays in view while the rest scrolls under it. */
 @media (max-width: 699px) {
   .bench { gap: 1.2rem; }
   .bench > div:has(.pic) { position: sticky; top: 0; z-index: 1; padding: .6rem 0 .5rem; background: var(--paper); }
+  .bench > div:has(.pic)::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--grain, 0); background: var(--noise); }
   .pic svg { max-height: 38vh; }
 }
 @media (min-width: 700px) {

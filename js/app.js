@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.3.2";
+  const VERSION = "0.4.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -10,10 +10,12 @@
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const written = Lessons.list.length;
 
+  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const f = Store.finished(), b = Store.built(), next = Lessons.list.findIndex((_, i) => !f[i + 1]) + 1, started = next && Store.placeIn(next).page > 0;
     const coming = Lessons.place(written + 1), waiting = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n] && !b[l.n]);
-    app.innerHTML = `<div class="bench"><div><p class="brand">circuits</p><p class="soft" style="margin:0">build it, and know why it works</p>
+    app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${CircuitsTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
+      <div class="bench home"><div><p class="brand">circuits</p><p class="soft" style="margin:0">build it, and know why it works</p>
         ${next ? `<a class="start" href="#lesson-${next}"><small>${Lessons.place(next).stage.toLowerCase()}</small><b>${Lessons.place(next).call}</b><span class="soft">${started ? "carry on where you left off" : Lessons.list[next - 1].about}</span></a>`
           : `<a class="start" href="#notebook"><small>${Lessons.place(written).call}</small><b>done</b><span class="soft">Your notebook has what you found, and ${coming.call} is being written.</span></a>`}
         ${waiting.length ? `<p class="soft">Still to build with real parts: ${waiting.map(l => `<a class="link" href="#real-${l.n}">${Lessons.place(l.n).call}</a>`).join(", ")}</p>` : ""}
@@ -21,6 +23,7 @@
       <ol class="months">${Lessons.stages.slice(0, 3).map(([name, , end], i) => `<li><small>${i ? "stage " + i : "two weeks"}</small><br><b>${name}</b><p>${end}</p></li>`).join("")}
         <li class="goal"><small>stage 3, the goal</small><h2>Design a circuit of your own. Predict what it will do. Then build it, and be right.</h2></li></ol></div>
       <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#activity">activity</a></span><a href="#settings">settings</a></nav>`;
+    $("#mode").onclick = CircuitsTheme.toggle;
   }
 
   // One page of a lesson. Your place is kept, so you can stop on any page. Once a lesson is finished, no page holds you back.
@@ -111,11 +114,23 @@
     return `That didn't work (${e.message}).`;
   }
 
+  // Theme: the launchpad's, or one of Circuits' own (theme.js). Hidden where the themes can't be loaded.
+  function themeRows() {
+    if (!CircuitsTheme.available) return "";
+    const row = (id, name, note) => {
+      const on = (id || null) === CircuitsTheme.own();
+      return `<li><button role="radio" aria-checked="${on}" data-theme-pick="${id}"><span><b>${name}</b>${note ? `<small>${note}</small>` : ""}</span>${on ? `<span class="right-note">in use</span>` : ""}</button></li>`;
+    };
+    return `<p class="section">theme</p>
+      <ul class="rows themes" role="radiogroup" aria-label="theme">${row("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => row(x, x)).join("")}</ul>`;
+  }
+
   // Settings, sync and versions are laid out as in Agora, Bora and Fika: a small label, then rows that open.
   function settings() {
     const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
     const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
     app.innerHTML = `<div class="page"><header class="top"><span>settings</span>${close("#home")}</header>
+      ${themeRows()}
       <p class="section">sync</p>
       ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
       <p class="section">version</p>
@@ -127,6 +142,11 @@
       <p class="small-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
       <p class="small-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typeface is ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
       <p class="small-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
+    all("[data-theme-pick]").forEach(b => b.onclick = () => {
+      CircuitsTheme.pick(b.dataset.themePick || null);
+      settings();
+      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+    });
   }
 
   function syncScreen(message = "") {

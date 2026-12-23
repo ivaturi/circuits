@@ -19,14 +19,14 @@ const one = x => x.toFixed(1), two = x => x.toFixed(2);
 
 // ---- The schematic: battery, one or two 470 Ω resistors in line, one LED. ----
 function schematic(o) {
-  const g = Math.min(1, (o.mA || 0) / 10), seen = o.seen || {}, box = x => `<rect x="${x}" y="36" width="80" height="28" fill="#f6f5f1" stroke="#1b1b1b" stroke-width="2"/><text x="${x + 40}" y="90" text-anchor="middle">470 Ω</text>`;
-  const spot = (id, x, y, w, h, name) => o.tap ? `<g role="button" tabindex="0" data-p="${id}" aria-label="measure ${name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#24598c" fill-opacity="${seen[id] ? 0 : .08}" stroke="#24598c" stroke-opacity="${seen[id] ? .25 : .7}" stroke-dasharray="3 5"/></g>` : "";
+  const g = Math.min(1, (o.mA || 0) / 10), seen = o.seen || {}, box = x => `<rect x="${x}" y="36" width="80" height="28" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="${x + 40}" y="90" text-anchor="middle">470 Ω</text>`;
+  const spot = (id, x, y, w, h, name) => o.tap ? `<g role="button" tabindex="0" data-p="${id}" aria-label="measure ${name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--accent)" fill-opacity="${seen[id] ? 0 : .08}" stroke="var(--accent)" stroke-opacity="${seen[id] ? .25 : .7}" stroke-dasharray="3 5"/></g>` : "";
   const v = (id, x, y, a) => seen[id] ? `<text class="big" x="${x}" y="${y}" text-anchor="${a}">${seen[id]}</text>` : "";
   return `<svg viewBox="0 0 460 330" role="${o.tap ? "group" : "img"}" aria-label="A battery, ${o.double ? "two resistors" : "a resistor"} and one LED in one loop">
-    <path d="M70 150V50H390V280H70V180" stroke="#1b1b1b" stroke-width="2"/><path d="M46 150H94M57 180H83" stroke="#1b1b1b" stroke-width="2.6"/><rect x="66" y="152" width="8" height="26" fill="#f6f5f1"/><text x="100" y="146">+</text><text x="100" y="172">6 V</text>
+    <path d="M70 150V50H390V280H70V180" stroke="var(--ink)" stroke-width="2"/><path d="M46 150H94M57 180H83" stroke="var(--ink)" stroke-width="2.6"/><rect x="66" y="152" width="8" height="26" fill="var(--paper)"/><text x="100" y="146">+</text><text x="100" y="172">6 V</text>
     ${o.double ? box(130) + box(250) : box(190)}
-    <circle cx="390" cy="165" r="36" fill="#e2402f" opacity="${o.mA ? .1 + g * .45 : 0}"/><path d="M374 151H406L390 179Z" fill="${o.mA ? "#c2362b" : "#f6f5f1"}" stroke="#1b1b1b" stroke-width="2"/><path d="M374 179H406" stroke="#1b1b1b" stroke-width="2.6"/><text x="344" y="171" text-anchor="end">LED</text>
-    ${spot("res", 116, 24, 228, 74, "the voltage across the resistance")}${spot("led", 300, 132, 136, 66, "the voltage across the LED")}${spot("mA", 190, 254, 80, 52, "the current")}${o.tap ? `<circle cx="230" cy="280" r="9" fill="${seen.mA ? "#24598c" : "#f6f5f1"}" stroke="#24598c" stroke-width="2" pointer-events="none"/>` : ""}
+    <circle cx="390" cy="165" r="36" fill="var(--glow)" opacity="${o.mA ? .1 + g * .45 : 0}"/><path d="M374 151H406L390 179Z" fill="${o.mA ? "var(--lit)" : "var(--paper)"}" stroke="var(--ink)" stroke-width="2"/><path d="M374 179H406" stroke="var(--ink)" stroke-width="2.6"/><text x="344" y="171" text-anchor="end">LED</text>
+    ${spot("res", 116, 24, 228, 74, "the voltage across the resistance")}${spot("led", 300, 132, 136, 66, "the voltage across the LED")}${spot("mA", 190, 254, 80, 52, "the current")}${o.tap ? `<circle cx="230" cy="280" r="9" fill="${seen.mA ? "var(--accent)" : "var(--paper)"}" stroke="var(--accent)" stroke-width="2" pointer-events="none"/>` : ""}
     ${v("res", 230, 18, "middle")}${v("led", 290, 146, "end")}${v("mA", 230, 326, "middle")}</svg>`;
 }
 
@@ -34,10 +34,10 @@ function schematic(o) {
 function graph(o) {
   const X = v => 52 + v / o.volts * 380, Y = i => 268 - i / o.mA * 236, path = pts => pts.map(([v, i], k) => `${k ? "L" : "M"}${X(v).toFixed(1)} ${Y(i).toFixed(1)}`).join("");
   return `<svg viewBox="0 0 460 320" role="img" aria-label="Current against push, at ${two(o.at[0])} volts and ${one(o.at[1])} milliamps">
-    ${o.ys.map(i => `<path d="M52 ${Y(i)}H432" stroke="#d9d7d1"/><text x="44" y="${Y(i) + 5}" text-anchor="end" style="font-size:14px">${i}</text>`).join("")}${o.xs.map(v => `<text x="${X(v)}" y="290" text-anchor="middle" style="font-size:14px">${v}</text>`).join("")}
+    ${o.ys.map(i => `<path d="M52 ${Y(i)}H432" stroke="var(--rule)"/><text x="44" y="${Y(i) + 5}" text-anchor="end" style="font-size:14px">${i}</text>`).join("")}${o.xs.map(v => `<text x="${X(v)}" y="290" text-anchor="middle" style="font-size:14px">${v}</text>`).join("")}
     <text x="52" y="20" style="font-size:14px">mA</text><text x="432" y="312" text-anchor="end" style="font-size:14px">volts across it</text>
-    ${o.lines.map(l => `<path d="${path(l.pts)}" stroke="${l.color || "#24598c"}" stroke-width="2.5"/>${l.name ? `<text x="${X(l.pts.at(-1)[0]) - 8}" y="${Y(l.pts.at(-1)[1]) - 10}" text-anchor="end" style="font-size:14px">${l.name}</text>` : ""}`).join("")}
-    <circle cx="${X(o.at[0])}" cy="${Y(o.at[1])}" r="7" fill="#24598c"/></svg>`;
+    ${o.lines.map(l => `<path d="${path(l.pts)}" stroke="${l.color || "var(--accent)"}" stroke-width="2.5"/>${l.name ? `<text x="${X(l.pts.at(-1)[0]) - 8}" y="${Y(l.pts.at(-1)[1]) - 10}" text-anchor="end" style="font-size:14px">${l.name}</text>` : ""}`).join("")}
+    <circle cx="${X(o.at[0])}" cy="${Y(o.at[1])}" r="7" fill="var(--accent)"/></svg>`;
 }
 
 // ---- At the bench ----
@@ -122,8 +122,8 @@ const pages = [
       const show = () => {
         const v = Number($("#v").value), i = v / 470 * 1000; most = Math.max(most, v);
         $("#v-out").textContent = one(v) + " V"; $("#now").textContent = v ? `${one(v)} V drives ${one(i)} mA.` : "No push, no current.";
-        $(".pic").innerHTML = graph({ volts: 9.5, mA: 21, xs: [0, 3, 6, 9], ys: [0, 5, 10, 15, 20], at: [v, i], lines: [{ pts: [[0, 0], [most, most / 470 * 1000]], name: both ? "470 Ω" : "" }, ...(both ? [{ pts: [[0, 0], [9, 9 / 940 * 1000]], name: "940 Ω", color: "#8b8983" }] : [])] });
-        if (most >= 6 && $("#q").hidden) { $("#q").hidden = false; pick($("#q"), { ask: "Go from 3 V to 6 V. What does the current do?", right: "it doubles", text: "Twice the push, twice the current. Divide the volts by the amps anywhere on the line and you get the same number: 470. The grey line is 940 Ω.",
+        $(".pic").innerHTML = graph({ volts: 9.5, mA: 21, xs: [0, 3, 6, 9], ys: [0, 5, 10, 15, 20], at: [v, i], lines: [{ pts: [[0, 0], [most, most / 470 * 1000]], name: both ? "470 Ω" : "" }, ...(both ? [{ pts: [[0, 0], [9, 9 / 940 * 1000]], name: "940 Ω", color: "var(--faint)" }] : [])] });
+        if (most >= 6 && $("#q").hidden) { $("#q").hidden = false; pick($("#q"), { ask: "Go from 3 V to 6 V. What does the current do?", right: "it doubles", text: "Twice the push, twice the current. Divide the volts by the amps anywhere on the line and you get the same number: 470. The lower line is 940 Ω.",
           others: [["it goes up a little", "Read it at 3 V, then at 6 V. How many times bigger is it?"], ["it goes up by 3 mA", "The push went up by 3 V. Read the current at both ends. How much did that go up?"]] }, () => { both = true; show(); ready(); }); }
       };
       $("#v").oninput = show; show();

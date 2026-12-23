@@ -60,4 +60,5 @@ assert.deepEqual(convert({ v: 2, at: -1, guess: null, step: -1 }).finished, {});
 
 const version = readFileSync(new URL("../js/app.js", import.meta.url), "utf8").match(/VERSION = "(.+?)"/)[1];
 assert.equal(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8").match(/^## (\S+)/m)[1], version, "the release notes start with this version");
+for (const [, v] of readFileSync(new URL("../index.html", import.meta.url), "utf8").matchAll(/\?v=([\d.]+)/g)) assert.equal(v, version, "index.html loads this version");
 console.log(`${list.length} sessions, ${list.reduce((n, l) => n + l.pages.length, 0)} pages, all good`);

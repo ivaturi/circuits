@@ -13,20 +13,20 @@ const SPOTS = [[105, 50, "before the resistor"], [335, 50, "between the resistor
 function schematic(o) {
   const n = o.n ?? 2, mA = o.on ? flow(n, o.volts, o.ohms) : 0, glow = Math.min(1, mA / 10);
   const ys = [[], [165], [112, 222], [95, 165, 235]][n];
-  const mark = (id, x, y, w, h, name) => o.parts ? `<g role="button" tabindex="0" data-p="${id}" aria-label="measure the voltage across ${name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#24598c" fill-opacity="${o.seen?.includes(id) ? 0 : .08}" stroke="#24598c" stroke-opacity="${o.seen?.includes(id) ? .25 : .7}" stroke-dasharray="3 5"/></g>` : "";
+  const mark = (id, x, y, w, h, name) => o.parts ? `<g role="button" tabindex="0" data-p="${id}" aria-label="measure the voltage across ${name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--accent)" fill-opacity="${o.seen?.includes(id) ? 0 : .08}" stroke="var(--accent)" stroke-opacity="${o.seen?.includes(id) ? .25 : .7}" stroke-dasharray="3 5"/></g>` : "";
   const v = (id, x, y, t, a = "start") => o.seen?.includes(id) ? `<text class="big" x="${x}" y="${y}" text-anchor="${a}">${t}</text>` : "";
   return `<svg viewBox="0 0 460 330" role="${o.parts || o.spots ? "group" : "img"}" aria-label="A battery, a resistor and ${n} LED${n === 1 ? "" : "s"} in one loop">
-    <path d="M70 150V50H390V280H70V180" stroke="#1b1b1b" stroke-width="2"/>
-    <path d="M46 150H94M57 180H83" stroke="#1b1b1b" stroke-width="2.6"/><rect x="66" y="152" width="8" height="26" fill="#f6f5f1"/>
+    <path d="M70 150V50H390V280H70V180" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M46 150H94M57 180H83" stroke="var(--ink)" stroke-width="2.6"/><rect x="66" y="152" width="8" height="26" fill="var(--paper)"/>
     <text x="100" y="146">+</text><text x="100" y="172">${o.volts ?? 6} V</text>
-    <rect x="185" y="36" width="90" height="28" fill="#f6f5f1" stroke="#1b1b1b" stroke-width="2"/><text x="230" y="92" text-anchor="middle">${o.ohms ?? 470} Ω</text>
-    ${ys.map((y, i) => `<circle cx="390" cy="${y}" r="36" fill="#e2402f" opacity="${mA ? .1 + glow * .45 : 0}"/>
-      <path d="M374 ${y - 14}H406L390 ${y + 14}Z" fill="${mA ? "#c2362b" : "#f6f5f1"}" stroke="#1b1b1b" stroke-width="2"/><path d="M374 ${y + 14}H406" stroke="#1b1b1b" stroke-width="2.6"/>
+    <rect x="185" y="36" width="90" height="28" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="230" y="92" text-anchor="middle">${o.ohms ?? 470} Ω</text>
+    ${ys.map((y, i) => `<circle cx="390" cy="${y}" r="36" fill="var(--glow)" opacity="${mA ? .1 + glow * .45 : 0}"/>
+      <path d="M374 ${y - 14}H406L390 ${y + 14}Z" fill="${mA ? "var(--lit)" : "var(--paper)"}" stroke="var(--ink)" stroke-width="2"/><path d="M374 ${y + 14}H406" stroke="var(--ink)" stroke-width="2.6"/>
       <text x="344" y="${y + 6}" text-anchor="end">LED ${"ABC"[i]}</text>`).join("")}
     ${mark("bat", 34, 132, 104, 66, "the battery")}${mark("res", 172, 24, 116, 52, "the resistor")}${n === 2 ? mark("a", 290, 82, 140, 60, "LED A") + mark("b", 290, 192, 140, 60, "LED B") : ""}
     ${v("bat", 100, 218, "6.0 V", "middle")}${v("res", 230, 18, "2.0 V", "middle")}${v("a", 280, 118, "2.0 V", "end")}${v("b", 280, 228, "2.0 V", "end")}
     ${(o.spots ? SPOTS : []).map(([x, y, name], i) => `<g role="button" tabindex="0" data-s="${i}" aria-label="${o.cutting ? "cut the wire" : "measure the current"} ${name}">
-      <circle cx="${x}" cy="${y}" r="26" fill="#fff" fill-opacity="0"/>${o.cut === i ? `<circle cx="${x}" cy="${y}" r="12" fill="#f6f5f1"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="#c2362b" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="9" fill="${o.seen.includes(i) ? "#24598c" : "#f6f5f1"}" stroke="#24598c" stroke-width="2"/>`}</g>
+      <circle cx="${x}" cy="${y}" r="26" fill="#fff" fill-opacity="0"/>${o.cut === i ? `<circle cx="${x}" cy="${y}" r="12" fill="var(--paper)"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="var(--lit)" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="9" fill="${o.seen.includes(i) ? "var(--accent)" : "var(--paper)"}" stroke="var(--accent)" stroke-width="2"/>`}</g>
       ${o.seen.includes(i) && !o.cutting ? `<text class="big" x="${[105, 335, 372, 230][i]}" y="${[28, 28, 174, 312][i]}" text-anchor="${i === 2 ? "end" : "middle"}">4.3 mA</text>` : ""}`).join("")}</svg>`;
 }
 const STEPS = [

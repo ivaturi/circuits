@@ -54,8 +54,8 @@ const draw = {
   led(a, row, name, lit) { const x = (cx(a) + cx(a + 1)) / 2; return `<path d="M${cx(a)} ${ry(row)}V222H${x - 5}M${cx(a + 1)} ${ry(row)}V222H${x + 5}" stroke="#66645f" stroke-width="2"/>${lit ? `<circle cx="${x}" cy="236" r="26" fill="#e2402f" opacity="${.3 * lit}"/>` : ""}<circle cx="${x}" cy="236" r="12" fill="${lit ? "#e2402f" : "#e2a59f"}" stroke="#c2362b" stroke-width="1.5"/><text x="${x}" y="272" text-anchor="middle">${name}</text>`; }
 };
 function breadboard(label, cols, parts) {
-  return `<svg viewBox="0 0 460 286" role="img" aria-label="${label}">
-    <rect x="8" y="8" width="444" height="270" rx="10" fill="#fff" stroke="#d9d7d1"/>
+  return `<svg class="face" viewBox="0 0 460 286" role="img" aria-label="${label}">
+    <rect x="8" y="8" width="444" height="270" rx="10" fill="var(--board)" stroke="#d9d7d1"/>
     <path d="M44 30H434" stroke="#c2362b" stroke-width="9" stroke-opacity=".22"/><path d="M44 56H434" stroke="#24598c" stroke-width="9" stroke-opacity=".22"/>
     <text x="20" y="36">+</text><text x="20" y="62">−</text>
     ${cols.map(c => `<path d="M${cx(c)} ${ry(0)}V${ry(4)}" stroke="#24598c" stroke-width="13" stroke-opacity=".14"/>`).join("")}
