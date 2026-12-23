@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.3.0";
+  const VERSION = "0.3.1";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -147,11 +147,28 @@
       const token = $("#token").value.trim();
       if (!token) return $("#token").focus();
       busy("Connecting…");
-      Store.connect(token).then(() => stay("Done. Your progress is now in your gist."), e => stay(why(e)));
+      const connect = () => Store.connect(token).then(() => stay("Done. Your progress is now in your gist."));
+      // connect.js comes from the launchpad's site. Without it (running locally, or on dev), the two are added together.
+      const check = typeof Connect === "undefined" ? Promise.resolve() : Connect.check("circuits", token);
+      check.then(plan => plan ? location.hash === "#sync" && keepScreen(plan, connect, stay) : connect()).catch(e => stay(why(e)));
     };
     if (!on) return;
     $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
     $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
+  }
+
+  // This device has something the gist doesn't: one of them stays.
+  function keepScreen(plan, connect, stay) {
+    const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
+    app.innerHTML = `<div class="page"><header class="top"><span>sync</span>${close("#settings")}</header><h1 class="title">There's progress on this device</h1>
+        <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
+        <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
+        <p class="message" role="status"></p></div>`;
+    app.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
+      app.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
+      $(".message").textContent = "Connecting…";
+      plan.keep(b.dataset.keep).then(connect).catch(e => stay(why(e)));
+    });
   }
 
   // The versions are read straight from CHANGELOG.md, so the history is written once.
