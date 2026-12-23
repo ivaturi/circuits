@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -114,39 +114,34 @@
     return `That didn't work (${e.message}).`;
   }
 
-  // Theme: the launchpad's, or one of Circuits' own (theme.js). Hidden where the themes can't be loaded.
+  // Settings, laid out as in every app: theme, sync and launchpad; what only Circuits has; version and sources. The look is /settings.css, on the launchpad's site.
+  const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
+  // Theme: the launchpad's, or one of Circuits's own (js/theme.js). Hidden where the themes can't be loaded.
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "the first look, in light or dark" };
   function themeRows() {
     if (!CircuitsTheme.available) return "";
-    const row = (id, name, note) => {
-      const on = (id || null) === CircuitsTheme.own();
-      return `<li><button role="radio" aria-checked="${on}" data-theme-pick="${id}"><span><b>${name}</b>${note ? `<small>${note}</small>` : ""}</span>${on ? `<span class="right-note">in use</span>` : ""}</button></li>`;
-    };
-    return `<p class="section">theme</p>
-      <ul class="rows themes" role="radiogroup" aria-label="theme">${row("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => row(x, x)).join("")}</ul>`;
+    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === CircuitsTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
+    return `<p class="s-label">theme</p>
+      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>`;
   }
-
-  // Settings, sync and versions are laid out as in Agora, Bora and Fika: a small label, then rows that open.
   function settings() {
-    const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
-    const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    app.innerHTML = `<div class="page"><header class="top"><span>settings</span>${close("#home")}</header>
+    app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close("#home")}</header>
       ${themeRows()}
-      <p class="section">sync</p>
-      ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
-      <p class="section">version</p>
-      ${row("#versions", `circuits ${VERSION}`, "release notes")}
-      <p class="section">more apps</p>
-      ${row("/", "launchpad", "open")}
-      <p class="section">sources</p>
-      <p class="small-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
-      <p class="small-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
-      <p class="small-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typeface is ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
-      <p class="small-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
+      <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
+      <div class="s-group">${row("#versions", `circuits ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
     all("[data-theme-pick]").forEach(b => b.onclick = () => {
       CircuitsTheme.pick(b.dataset.themePick || null);
       settings();
       $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
     });
+  }
+  function sources() {
+    const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+    app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
+      <p class="s-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
+      <p class="s-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
+      <p class="s-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typeface is ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
+      <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
   }
 
   function syncScreen(message = "") {
@@ -217,7 +212,7 @@
     if (Lessons.list[n - 1]) return lesson(n);
     const real = Number((name.match(/^real-(\d+)$/) || [])[1]);
     if (Lessons.list[real - 1]) return lesson(real, Lessons.list[real - 1].bench[0], true);
-    ({ course, bench, notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions }[name] || home)();
+    ({ course, bench, notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
