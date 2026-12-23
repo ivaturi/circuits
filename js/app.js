@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.5.0";
+  const VERSION = "0.6.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -117,22 +117,28 @@
   // Settings, laid out as in every app: theme, sync and launchpad; what only Circuits has; version and sources. The look is /settings.css, on the launchpad's site.
   const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
   // Theme: the launchpad's, or one of Circuits's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "the first look, in light or dark" };
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "plain paper, in light or dark" };
+  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
   function themeRows() {
     if (!CircuitsTheme.available) return "";
     const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === CircuitsTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
+    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === CircuitsTheme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
     return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>`;
+      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
+      <p class="s-label">typeface</p>
+      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${CircuitsTheme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
   }
   function settings() {
     app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close("#home")}</header>
       ${themeRows()}
       <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `circuits ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
-    all("[data-theme-pick]").forEach(b => b.onclick = () => {
-      CircuitsTheme.pick(b.dataset.themePick || null);
+    all("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
+      const y = scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
+      if (kind === "theme") CircuitsTheme.pick(id || null); else CircuitsTheme.pickFont(id || null);
       settings();
-      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+      scrollTo(0, y);
+      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
     });
   }
   function sources() {
@@ -140,7 +146,7 @@
     app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
       <p class="s-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
       <p class="s-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
-      <p class="s-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typeface is ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
+      <p class="s-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typefaces are ${link("/fonts/Lora-OFL.txt", "Lora")}, ${link("/fonts/SpaceGrotesk-OFL.txt", "Space Grotesk")} and ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
       <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
   }
 

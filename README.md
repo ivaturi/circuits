@@ -11,7 +11,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes come 
 - `js/sim.js`: the circuit solver. Every joined strip on the board is a node, and the currents into each node cancel.
 - `js/board.js`: the practice breadboard, its parts and its meters.
 - `js/app.js`: home, playing a session, the course, notebook, activity, settings, sync and versions.
-- `js/theme.js`: the theme and light or dark, the launchpad's or Circuits' own.
+- `js/theme.js`: the theme, the typeface and light or dark, the launchpad's or Circuits' own.
 - `js/store.js`: progress and gist sync, as in Flux.
 
 A push to `main` runs the test and deploys.
