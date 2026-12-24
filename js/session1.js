@@ -211,6 +211,9 @@ const pages = [
 return {
   title: "One loop", about: "two LEDs and one path for the current, about 30 minutes", keep: "The current goes all the way round. The push gets shared out.",
   idea: ["current and voltage", "Current is how much flows past a point. It's the same all the way round a loop, because nothing is used up. Voltage is the push from one side of a part to the other. Round a loop, the parts share out all of the battery's push."],
+  readings: [["The rule for loops, step by step", "https://ibiblio.org/kuphaldt/electricCircuits/DC/DC_6.html", "chapter 6 of a free textbook"],
+    ["How fast do electrons move? They crawl", "https://www.wtamu.edu/~cbaird/sq/2014/02/19/what-is-the-speed-of-electricity/", "a short article"],
+    ["Why so many expect the first bulb to be brighter", "https://pz.harvard.edu/sites/default/files/SimpleCircuits.pdf", "a guide for teachers, long"]],
   bench: [8, 9], parts: KIT.map(k => k[0]).filter(k => k !== "paper"), pages
 };
 })();

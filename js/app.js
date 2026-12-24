@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.8.0";
+  const VERSION = "0.9.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -24,6 +24,9 @@
     $("#mode").onclick = CircuitsTheme.toggle;
   }
 
+  // Where to read more: at the end of a session, while you're curious, then in activity and the notebook, to find again.
+  const readings = n => `<div class="readings"><p class="soft">To read more:</p>${Lessons.list[n - 1].readings.map(([name, url, kind]) => `<a href="${url}" target="_blank" rel="noopener">${name}<small>${kind}</small></a>`).join("")}</div>`;
+
   // One page of a lesson. Your place is kept, so you can stop on any page. Once a lesson is finished, no page holds you back.
   // The bench pages need real parts. Without them a lesson goes round the bench, and #real-N opens those pages alone, later.
   function lesson(n, page = Store.placeIn(n).page, real = false) {
@@ -41,6 +44,7 @@
       ${!page && n > 1 ? `<p class="soft recap">Last time: ${Lessons.list[n - 2].keep}</p>` : ""}${waits ? `<p class="soft recap">Building it with real parts is saved for later, on the home page. <button class="link" id="now">I have the parts, build it now</button></p>` : ""}
       <div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
       <nav class="bottom"><button class="back">back</button><button id="next">${last ? "done" : "next"}</button></nav>`;
+    if (page === pages.length - 1) $("#own").insertAdjacentHTML("beforeend", readings(n));
     const next = $("#next");
     if (waits) $("#now").onclick = () => { memory.later = false; go(from); };
     if (s.wire) {
@@ -86,7 +90,7 @@
     const f = Store.finished(), met = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n]).reverse();
     app.innerHTML = `<div class="page"><header class="top"><span>notebook</span>${close("#home")}</header>${met.length ? met.map((l, i) => `<details class="entry" ${i ? "" : "open"}><summary><span class="n">${l.n}</span><span>${l.idea[0]}</span></summary>
         <p>${l.idea[1]}</p><p class="soft">${l.keep}</p>
-        <p class="note"><a href="#lesson-${l.n}">${Lessons.place(l.n).call}, ${l.title.toLowerCase()}</a> <span style="white-space: nowrap">· ${when(f[l.n])}</span></p></details>`).join("")
+        <p class="note"><a href="#lesson-${l.n}">${Lessons.place(l.n).call}, ${l.title.toLowerCase()}</a> <span style="white-space: nowrap">· ${when(f[l.n])}</span></p>${readings(l.n)}</details>`).join("")
       : `<p class="lead">Nothing here yet. Each idea lands here, in plain words, when you finish its session.</p>`}</div>`;
   }
 
@@ -99,7 +103,7 @@
     const cell = d => !d ? "<td></td>" : `<td class="${d === today ? "today" : ""}">${days[d] ? `<button data-day="${d}" aria-pressed="${d === picked}" aria-label="${when(d)}">${Number(d.slice(8))}</button>` : Number(d.slice(8))}</td>`;
     const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7));
     const turn = by => { const d = new Date(y, m - 1 + by, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
-    const did = n => { const l = Lessons.list[n - 1]; return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>` : ""}</div>` : ""; };
+    const did = n => { const l = Lessons.list[n - 1]; return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
     app.innerHTML = `<header class="top"><span>activity</span>${close("#home")}</header><div class="bench diary">
       <div><div class="turn"><button data-turn="-1" aria-label="Earlier month">←</button><h2>${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2><button data-turn="1" aria-label="Later month">→</button></div>
         <table class="calendar"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead>

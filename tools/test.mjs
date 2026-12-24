@@ -42,6 +42,8 @@ list.forEach((l, i) => {
   assert.ok(l.pages[0].right.includes('class="kit"'), `${l.title}: opens with what to put on the table`);
   assert.ok(l.pages[l.bench[0]].right.includes("At the bench"), `${l.title}: bench points at the real build`);
   assert.ok(l.pages.at(-1).right.includes(l.keep), `${l.title}: ends with the sentence worth keeping`);
+  assert.ok(l.pages.at(-1).right.includes('id="own"'), `${l.title}: has room for the readings at its end`);
+  assert.ok(l.readings.length && l.readings.every(([name, url, kind]) => name && kind && new URL(url).protocol === "https:"), `${l.title}: has something to read after it`);
 });
 
 // Two devices: the earliest finish, every day, each tick's latest state and the latest place and board survive, whichever way round they meet

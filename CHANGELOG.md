@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.9.0 · Something to read (2026-12-24)
+
+**What's new for you**
+
+- Each session ends with links to read more, seven in all. Session 1 has how slowly electrons move, and why so many people expect the first bulb to be brighter.
+- Session 2 has how your eye squeezes brightness, how an LED makes light, and whether Cavendish found Ohm's law first, with shocks to himself.
+- They stay in activity and in the notebook, so you can find them again.
+
+**What we're testing**
+
+- Which of them do you open, and which do you finish?
+
+**Known gaps**
+
+- They are in English, and two are long: the guide for teachers and the piece on Cavendish.
+
 ## 0.8.0 · Fewer lines (2026-12-24)
 
 **What's new for you**

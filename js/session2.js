@@ -213,6 +213,10 @@ const pages = [
 return {
   title: "How much flows?", about: "double the resistor and see what halves, about 30 minutes", keep: "The LED takes its 2 volts. The resistor sets the current.",
   idea: ["resistance", "Resistance is how much push it takes to get a current through: volts divided by amps. A resistor's current goes in step with the push across it. An LED's doesn't. It takes about 2 volts whatever flows, so something beside it has to hold the current back."],
+  readings: [["Ohm's law, and parts that don't follow it", "https://ibiblio.org/kuphaldt/electricCircuits/DC/DC_2.html", "chapter 2 of a free textbook"],
+    ["How your eye squeezes brightness", "https://www.cis.rit.edu/people/faculty/montag/vandplite/pages/chap_6/ch6p10.html", "one page, with numbers for other senses"],
+    ["How an LED makes light, and why blue was so hard", "https://nobelprize.org/prizes/physics/2014/popular-information", "from the Nobel Prize of 2014"],
+    ["Did Cavendish get there before Ohm, with shocks to himself?", "https://arxiv.org/pdf/1504.07437", "a historian has doubts, 17 pages"]],
   bench: [9, 10], parts: KIT.map(k => k[0]).filter(k => k !== "paper"), pages
 };
 })();
