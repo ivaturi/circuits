@@ -12,6 +12,8 @@ html[data-theme=autumn] { --accent: #1d5284; --board: #fffaf2; }
 html[data-theme=autumn][data-mode=dark] { --accent: #a5cdec; --board: #ecdfcd; }
 html[data-theme=ocean] { --accent: #0b57a4; --board: #fbfefd; }
 html[data-theme=ocean][data-mode=dark] { --accent: #8ec5fa; --board: #dce8e7; }
+html[data-theme=slate] { --accent: #1f558c; --board: #fafbfa; }
+html[data-theme=slate][data-mode=dark] { --accent: #a3ccf0; --board: #e0e4e2; }
 html[data-theme=simple] { --accent: #24598c; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --groove: #ebe9e3; }
 html[data-theme=simple][data-mode=dark] { --accent: #8dbde8; --soft: #a5a39d; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --board: #dedcd6; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b); }
 html { background: var(--paper); }

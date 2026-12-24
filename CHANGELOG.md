@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.7.0 · Slate (2026-12-24)
+
+**What's new for you**
+
+- A new theme, slate: a blackboard in dark, with soft chalk colors, and pebble gray in light. Circuits follows the launchpad's choice, or takes one of its own.
+- Circuits stays blue, in a chalkier shade, and the breadboard stays light.
+- A device where you haven't chosen anything starts in slate, dark, with space. What you have chosen in the launchpad stays.
+
+**What we're testing**
+
+- Is slate comfortable to read for longer, by day and in the evening?
+
+**Known gaps**
+
+- If you open Circuits from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Circuits's settings there.
+- Checked in a simulated phone only.
+
 ## 0.6.0 · Choose the typeface (2026-12-23)
 
 **What's new for you**
