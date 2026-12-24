@@ -64,8 +64,8 @@ const cx = c => 26 + c * 29, ry = r => 96 + r * 25;
 const draw = {
   plus: c => `<path d="M${cx(c)} 30V${ry(0)}" stroke="#c2362b" stroke-width="4"/>`,
   minus: c => `<path d="M${cx(c)} 56V${ry(0)}" stroke="#1b1b1b" stroke-width="4"/>`,
-  // A 470 Ω resistor: yellow, violet, brown.
-  res(a, b) { const m = cx((a + b) / 2), y = ry(2); return `<path d="M${cx(a)} ${y}H${cx(b)}" stroke="#66645f" stroke-width="2"/><rect x="${m - 30}" y="${y - 9}" width="60" height="18" rx="7" fill="#e6d3ae" stroke="#8b8983"/>${[[-17, "#e0b400"], [-5, "#7d4fa0"], [7, "#7a4a21"]].map(([d, c]) => `<path d="M${m + d} ${y - 8}v16" stroke="${c}" stroke-width="5" stroke-linecap="butt"/>`).join("")}`; },
+  // A 470 Ω resistor: yellow, violet, brown. With a black third band it is 47 Ω.
+  res(a, b, third = "#7a4a21") { const m = cx((a + b) / 2), y = ry(2); return `<path d="M${cx(a)} ${y}H${cx(b)}" stroke="#66645f" stroke-width="2"/><rect x="${m - 30}" y="${y - 9}" width="60" height="18" rx="7" fill="#e6d3ae" stroke="#8b8983"/>${[[-17, "#e0b400"], [-5, "#7d4fa0"], [7, third]].map(([d, c]) => `<path d="M${m + d} ${y - 8}v16" stroke="${c}" stroke-width="5" stroke-linecap="butt"/>`).join("")}`; },
   // Long leg in column a, short leg in the next. lit is how strongly it glows, 0 to 1.
   led(a, row, name, lit) { const x = (cx(a) + cx(a + 1)) / 2; return `<path d="M${cx(a)} ${ry(row)}V222H${x - 5}M${cx(a + 1)} ${ry(row)}V222H${x + 5}" stroke="#66645f" stroke-width="2"/>${lit ? `<circle cx="${x}" cy="236" r="26" fill="#e2402f" opacity="${.3 * lit}"/>` : ""}<circle cx="${x}" cy="236" r="12" fill="${lit ? "#e2402f" : "#e2a59f"}" stroke="#c2362b" stroke-width="1.5"/><text x="${x}" y="272" text-anchor="middle">${name}</text>`; }
 };

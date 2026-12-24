@@ -15,7 +15,7 @@ const Quiz = (() => {
   }
 
   // Keeps a number on the same line as its unit, and a small sum in one piece
-  const tie = text => text.replace(/(\d) (?=(?:V|A|mA|Ω)(?!\w))/g, "$1\u00a0").replace(/ ([÷×≈]) /g, "\u00a0$1\u00a0");
+  const tie = text => text.replace(/(\d) (?=(?:V|A|mA|Ω)(?!\w))/g, "$1\u00a0").replace(/ ([÷×≈=−]) (?=\S)/g, "\u00a0$1\u00a0");
 
   const STATES = { locked: "locked", open: "open, not done", some: "done, some missed", all: "100% right" };
   const stateOf = q => Store.perfect()[q.id] ? "all" : Store.beaten()[q.id] ? "some" : locked(q) ? "locked" : "open";
@@ -42,7 +42,7 @@ const Quiz = (() => {
       <p class="part">Three steps, each harder than the last:</p>
       ${terms([["1 · look", "Notice what's going on."], ["2 · try", "Change something, and work out what follows. One question is for pen and paper."], ["3 · explain", "Say why, or find the hole in an explanation."]])}
       <p class="part soft">Finish a session, and its first step opens. Answer every question right, and the next step opens. One you miss comes back at the end. There are no points, and you never need a quiz to go on to the next session.</p>
-      <p class="soft">After every third session comes a quiz on everything so far. The first arrives with session 3.</p>
+      <p class="soft">After every third session comes a quiz on everything so far, with the same three steps.</p>
       <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul></div>`;
   }
 

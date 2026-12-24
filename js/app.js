@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js and so on, the quizzes are played in quiz.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.10.0";
+  const VERSION = "0.11.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -104,13 +104,14 @@
     const cell = d => !d ? "<td></td>" : `<td class="${d === today ? "today" : ""}">${days[d] ? `<button data-day="${d}" aria-pressed="${d === picked}" aria-label="${when(d)}">${Number(d.slice(8))}</button>` : Number(d.slice(8))}</td>`;
     const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7));
     const turn = by => { const d = new Date(y, m - 1 + by, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
-    const beaten = Store.beaten(), quizzed = n => Quizzes.STEPS.filter((_, i) => beaten[`lesson-${n}.${i + 1}`] === picked);
-    const did = n => { const l = Lessons.list[n - 1], q = quizzed(n); return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}${q.length ? `, quiz: ${q.join(", ")}` : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
+    const beaten = Store.beaten(), quizzed = key => Quizzes.STEPS.filter((_, i) => beaten[`${key}.${i + 1}`] === picked);
+    const tested = Quizzes.list.filter(s => !s.n && quizzed(s.key).length).map(s => `<p class="soft part">quiz on ${s.name}: ${quizzed(s.key).join(", ")}</p>`).join("");
+    const did = n => { const l = Lessons.list[n - 1], q = quizzed(`lesson-${n}`); return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}${q.length ? `, quiz: ${q.join(", ")}` : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
     app.innerHTML = `<header class="top"><span>activity</span>${close("#home")}</header><div class="bench diary">
       <div><div class="turn"><button data-turn="-1" aria-label="Earlier month">←</button><h2>${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2><button data-turn="1" aria-label="Later month">→</button></div>
         <table class="calendar"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead>
         <tbody>${weeks.map(w => `<tr>${w.map(cell).join("")}</tr>`).join("")}</tbody></table></div>
-      <div>${picked ? `<p class="soft">${when(picked)}</p>${days[picked].map(did).join("")}` : `<p class="soft">Nothing here this month. Days you work on a session are marked, and tapping one shows what you did.</p>`}</div></div>`;
+      <div>${picked ? `<p class="soft">${when(picked)}</p>${tested}${days[picked].map(did).join("")}` : `<p class="soft">Nothing here this month. Days you work on a session are marked, and tapping one shows what you did.</p>`}</div></div>`;
     $("[data-turn='-1']").disabled = month <= first.slice(0, 7);
     $("[data-turn='1']").disabled = month >= today.slice(0, 7);
     all("[data-turn]").forEach(b => b.onclick = () => activity(turn(Number(b.dataset.turn))));

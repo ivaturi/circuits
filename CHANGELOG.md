@@ -2,6 +2,24 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.11.0 · Tired batteries (2026-12-24)
+
+**What's new for you**
+
+- Session 3: why does a battery's voltage drop when it works? Put a fresh and an old one to work, and find out what they hide. Also what makes a resistor hot, and why a wire must never join + to −.
+- The practice board in this session has a tired battery to swap in. The bench waits until you have parts, as before.
+- A quiz on session 3, and the first quiz on everything so far. It opens when you've finished sessions 1 to 3.
+- Three things to read afterwards, one of them your first datasheet.
+
+**What we're testing**
+
+- Can you find something inside a battery that no meter shows, from two readings?
+
+**Known gaps**
+
+- With fresh batteries the drop at the bench is small, a few hundredths of a volt. Old ones show it better.
+- The warm resistor is only drawn. The practice board warns you, but nothing burns out.
+
 ## 0.10.0 · Look, try, explain (2026-12-24)
 
 **What's new for you**

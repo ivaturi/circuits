@@ -116,7 +116,7 @@ const Board = (() => {
       svg.style.touchAction = tool ? "none" : "manipulation";
       words(); chosen();
     }
-    const tell = () => o.change?.({ parts: s.parts, on: s.on, sol, probes: tool === "volt" && probes.length === 2 ? probes : null });
+    const tell = () => o.change?.({ parts: s.parts, on: s.on, battery: s.battery, sol, probes: tool === "volt" && probes.length === 2 ? probes : null });
     // Everything goes through here: solve, draw, tell the lesson.
     function changed() { note = ""; for (const p of s.parts) if (!mem.led?.[p.id] && mem.led) mem.led[p.id] = 0; step(1e-4); draw(); panel(); store(); tell(); wake(); }
 

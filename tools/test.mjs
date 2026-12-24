@@ -33,6 +33,15 @@ let t = 0;
 while (mem.cap[C.id] > half) { Sim.solve(drain, mem, .02); t += .02; }
 near("half its voltage, seconds", t, 470e-6 * Math.LN2 / (1 / 1e5 + 1 / 1e7), .1);
 
+// What session 3 finds: a battery loses volts in step with its current, and what it hides follows from two readings
+const across = (battery, value) => { const r = res("+3", "-3", value), s = Sim.solve({ on: true, battery, parts: [r] }); return [s.volts("+1") - s.volts("-1"), s.amps[r.id]]; };
+near("a tired battery at work", across("tired", 100)[0], 5.2 * 100 / 112, .001);
+near("what it hides", (5.2 - across("tired", 100)[0]) / across("tired", 100)[1], 12, .01);
+near("heat in 47 ohms", across("fresh", 47)[0] * across("fresh", 47)[1], (6 / 47.8) ** 2 * 47, .001);
+
+const drawn = require("../js/session3.js").schematic;
+assert.ok(drawn({ on: true }).includes("100 Ω") && drawn({ on: true, ohms: "a lamp" }).includes("a lamp") && drawn({ wire: true }).includes("M340 60V270"), "the drawing shows what's connected to the battery");
+
 // The course
 assert.deepEqual(stages.map(s => s[4].length), [6, 4, 4, 4]);
 assert.deepEqual([1, 6, 7, 18].map(n => place(n).call), ["session 1", "session 6", "build 1", "build 12"]);
