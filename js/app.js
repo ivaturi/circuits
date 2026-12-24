@@ -1,7 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js and so on, the quizzes are played in quiz.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.11.0";
+  const VERSION = "0.12.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -126,32 +126,19 @@
     return `That didn't work (${e.message}).`;
   }
 
-  // Settings, laid out as in every app: theme, sync and launchpad; what only Circuits has; version and sources. The look is /settings.css, on the launchpad's site.
+  // Settings, laid out as in every app: customize, sync and launchpad; what only Circuits has; version and sources. The look is /settings.css, on the launchpad's site.
   const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
-  // Theme: the launchpad's, or one of Circuits's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", slate: "pebble in light, blackboard in dark", simple: "plain paper, in light or dark" };
-  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
-  function themeRows() {
-    if (!CircuitsTheme.available) return "";
-    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === CircuitsTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
-    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === CircuitsTheme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
-    return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${CircuitsTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
-      <p class="s-label">typeface</p>
-      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${CircuitsTheme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
+  // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
+  function customize() {
+    if (!CircuitsTheme.available) return settings();
+    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#settings")}</header><div id="looks"></div></div>`;
+    Looks.show($("#looks"), CircuitsTheme);
   }
   function settings() {
     app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close("#home")}</header>
-      ${themeRows()}
+      ${CircuitsTheme.available ? `<div class="s-group">${row("#customize", "customize", Looks.name(CircuitsTheme))}</div>` : ""}
       <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `circuits ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
-    all("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
-      const y = scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
-      if (kind === "theme") CircuitsTheme.pick(id || null); else CircuitsTheme.pickFont(id || null);
-      settings();
-      scrollTo(0, y);
-      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
-    });
   }
   function sources() {
     const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
@@ -234,7 +221,7 @@
     if (name === "quiz-info") return Quiz.info(app);
     if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
     if (name.startsWith("quiz-")) return location.replace("#quizzes");
-    ({ course, bench, quizzes: () => Quiz.menu(app), notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
+    ({ course, bench, quizzes: () => Quiz.menu(app), notebook, activity: () => activity(), settings, customize, sync: () => syncScreen(), versions, sources }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();

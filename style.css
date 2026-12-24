@@ -10,12 +10,11 @@ html { --noise: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/200
   --lit: #c2362b; --glow: #e2402f; --board: #fff; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b);
   --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: color-mix(in srgb, var(--soft) 50%, var(--paper)); --rule: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
 html[data-mode=dark] { --lit: #ff6a4d; --glow: #ff5a3c; }
-html[data-theme=autumn] { --left: #e39a3b80; --accent: #1d5284; --board: #fffaf2; }
-html[data-theme=autumn][data-mode=dark] { --left: #e39a3b55; --accent: #a5cdec; --board: #ecdfcd; }
+/* For slate and the seasons, whose papers are all about as light or as dark; ocean and simple have their own after it. */
+html[data-theme]:where(:not([data-theme=simple])) { --left: #e8cf7f; --accent: #1f558c; --board: #fafbfa; }
+html[data-theme]:where(:not([data-theme=simple]))[data-mode=dark] { --left: #857641; --accent: #a3ccf0; --board: #e0e4e2; }
 html[data-theme=ocean] { --left: #f3d08ab0; --accent: #0b57a4; --board: #fbfefd; }
 html[data-theme=ocean][data-mode=dark] { --left: #8a6f3c; --accent: #8ec5fa; --board: #dce8e7; }
-html[data-theme=slate] { --left: #e8cf7f; --accent: #1f558c; --board: #fafbfa; }
-html[data-theme=slate][data-mode=dark] { --left: #857641; --accent: #a3ccf0; --board: #e0e4e2; }
 html[data-theme=simple] { --left: #f1e2c0; --accent: #24598c; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --groove: #ebe9e3; }
 html[data-theme=simple][data-mode=dark] { --left: #6b5a2e; --accent: #8dbde8; --soft: #a5a39d; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --board: #dedcd6; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b); }
 html { background: var(--paper); }
