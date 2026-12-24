@@ -3,19 +3,21 @@
 :root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; }
 [data-mode=dark] { color-scheme: dark; --paper: #1a1a19; --ink: #efeeea; --soft: #a5a39d; }
 /* Circuits' own colors. The accent is blue in every theme, because red already means the + side and a lit LED. lit and glow: an LED in the circuit diagrams.
-   board and groove: the breadboard, a real thing, so it stays light in the dark. Its wires and parts keep their real colors, which the lessons name. */
+   board and groove: the breadboard, a real thing, so it stays light in the dark. Its wires and parts keep their real colors, which the lessons name.
+   left and held: the quiz circles, amber and green as in Agora. */
 html { --noise: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  --left: #f1e2c0; --held: color-mix(in srgb, var(--synced, #3d8b57) 38%, var(--paper));
   --lit: #c2362b; --glow: #e2402f; --board: #fff; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b);
   --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: color-mix(in srgb, var(--soft) 50%, var(--paper)); --rule: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
 html[data-mode=dark] { --lit: #ff6a4d; --glow: #ff5a3c; }
-html[data-theme=autumn] { --accent: #1d5284; --board: #fffaf2; }
-html[data-theme=autumn][data-mode=dark] { --accent: #a5cdec; --board: #ecdfcd; }
-html[data-theme=ocean] { --accent: #0b57a4; --board: #fbfefd; }
-html[data-theme=ocean][data-mode=dark] { --accent: #8ec5fa; --board: #dce8e7; }
-html[data-theme=slate] { --accent: #1f558c; --board: #fafbfa; }
-html[data-theme=slate][data-mode=dark] { --accent: #a3ccf0; --board: #e0e4e2; }
-html[data-theme=simple] { --accent: #24598c; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --groove: #ebe9e3; }
-html[data-theme=simple][data-mode=dark] { --accent: #8dbde8; --soft: #a5a39d; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --board: #dedcd6; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b); }
+html[data-theme=autumn] { --left: #e39a3b80; --accent: #1d5284; --board: #fffaf2; }
+html[data-theme=autumn][data-mode=dark] { --left: #e39a3b55; --accent: #a5cdec; --board: #ecdfcd; }
+html[data-theme=ocean] { --left: #f3d08ab0; --accent: #0b57a4; --board: #fbfefd; }
+html[data-theme=ocean][data-mode=dark] { --left: #8a6f3c; --accent: #8ec5fa; --board: #dce8e7; }
+html[data-theme=slate] { --left: #e8cf7f; --accent: #1f558c; --board: #fafbfa; }
+html[data-theme=slate][data-mode=dark] { --left: #857641; --accent: #a3ccf0; --board: #e0e4e2; }
+html[data-theme=simple] { --left: #f1e2c0; --accent: #24598c; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --groove: #ebe9e3; }
+html[data-theme=simple][data-mode=dark] { --left: #6b5a2e; --accent: #8dbde8; --soft: #a5a39d; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --board: #dedcd6; --groove: color-mix(in srgb, var(--board) 91%, #1b1b1b); }
 html { background: var(--paper); }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 body { position: relative; color: var(--ink); font: 300 1.0625rem/1.6 "Inter", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
@@ -144,6 +146,28 @@ select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); ba
 .readings a { display: block; margin-top: .2rem; padding: .5rem 0; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .readings small { display: inline-block; width: 100%; font-size: .88rem; color: var(--soft); }
 
+/* The quizzes, as in Agora. Locked: a bare number. Open: a ring. Done, with some missed: amber. All right: green. */
+.sets li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 48px; color: var(--soft); }
+.sets .now { color: var(--ink); }
+.sets .n { font-size: .85rem; color: var(--soft); }
+.steps { display: flex; margin-right: -.4rem; }
+.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--faint); }
+.steps i, .key i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; font-style: normal; }
+.steps .open i, .key .open i { border-color: var(--soft); color: var(--ink); }
+.steps .some i, .key .some i { background: var(--left); color: var(--ink); }
+.steps .all i, .key .all i { background: var(--held); color: var(--ink); }
+.key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; margin-top: 1.8rem; font-size: .85rem; color: var(--soft); }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.key i { flex: none; width: 16px; height: 16px; }
+.with-info { display: flex; align-items: center; }
+.top .with-info a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+.terms div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; margin-top: .6rem; line-height: 1.5; }
+.terms dd { color: var(--soft); }
+.pic + .facts, .quote + .facts, .facts + .facts { margin-top: .8rem; }
+.quote { font-size: 1.3rem; line-height: 1.45; }
+.plain { list-style: disc; padding-left: 1.2rem; }
+.over { justify-content: center; }
+
 /* Home's quiet links */
 .quietly { align-items: center; width: 100%; max-width: 34rem; margin: 0 auto; font-size: .95rem; color: var(--soft); }
 .quietly a { display: inline-block; padding: .7rem 0; }
@@ -209,6 +233,10 @@ html[data-font] {
   .bench > div:has(.pic) { position: sticky; top: 0; z-index: 1; padding: .6rem 0 .5rem; background: var(--paper); }
   .bench > div:has(.pic)::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--grain, 0); background: var(--noise); }
   .pic svg { max-height: 38vh; }
+  .bench.quiz { gap: .8rem; padding: .5rem 0; }
+  .quiz .pic svg { max-height: 23vh; }
+  .quiz .loop text { font-size: 23px; }
+  .bench.quiz > div:has(.pic) { position: relative; padding: 0; }
 }
 @media (min-width: 700px) {
   #app { padding: calc(1.4rem + env(safe-area-inset-top)) clamp(2rem, 5vw, 4.5rem) calc(1.4rem + env(safe-area-inset-bottom)); }

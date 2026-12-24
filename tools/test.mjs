@@ -46,10 +46,30 @@ list.forEach((l, i) => {
   assert.ok(l.readings.length && l.readings.every(([name, url, kind]) => name && kind && new URL(url).protocol === "https:"), `${l.title}: has something to read after it`);
 });
 
+// The quizzes: three steps for every session, each question with its facts, a way back from every wrong answer, and one for pen and paper
+const Questions = require("../js/questions.js"), Quizzes = require("../js/quizzes.js");
+assert.equal(Questions.sessions.length, list.length, "every session has its quizzes");
+for (let n = 3; n <= list.length; n += 3) assert.ok(Questions.tests[n], `a quiz on everything up to session ${n}`);
+Quizzes.list.forEach(({ key, steps }) => {
+  assert.equal(steps.length, 3, key);
+  steps.flat().forEach(q => {
+    assert.ok(q.show && q.ask && q.text, `${key}: ${q.ask}`);
+    if (q.kind === "aloud") return assert.ok(q.again, q.ask);
+    if (q.kind === "spot") return assert.ok(q.show.includes(`data-s="${q.right}"`) && [...q.show.matchAll(/data-s="(\w+)"/g)].every(([, k]) => k === q.right || q.miss[k]), q.ask);
+    assert.ok(q.others.length >= 2 && q.others.every(o => o[0] && o[1].includes("?")), `${q.ask} asks back after each wrong answer`);
+    assert.equal(new Set([q.right, ...q.others.map(o => o[0])]).size, q.others.length + 1, q.ask);
+  });
+  assert.ok(steps[1].some(q => q.paper), `${key}: try has a question for pen and paper`);
+  assert.ok(steps[2].some(q => q.kind === "aloud"), `${key}: explain has something to say aloud`);
+});
+let taking = Quizzes.answer(Quizzes.answer(Quizzes.start([0, 0]), false), true);
+assert.deepEqual(taking, { left: [0], again: [0], clean: false }, "a missed question returns at the end");
+assert.deepEqual(Quizzes.answer(taking, true).left, []);
+
 // Two devices: the earliest finish, every day, each tick's latest state and the latest place and board survive, whichever way round they meet
-const pad = { finished: { 1: "2027-01-12" }, built: {}, days: { "2027-01-11": [1], "2027-01-12": [1] }, place: { lesson: 2, page: 3, memory: {}, at: 20 }, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 } }, bench: { parts: [1], battery: "fresh", at: 8 } };
-const phone = { finished: { 1: "2027-01-13" }, built: { 1: "2027-01-13" }, days: { "2027-01-12": [2] }, place: { lesson: 1, page: 1, memory: {}, at: 10 }, owned: { res: { on: true, at: 7 }, leds: { on: true, at: 6 } }, bench: { parts: [2], battery: "tired", at: 9 } };
-const both = { finished: { 1: "2027-01-12" }, built: { 1: "2027-01-13" }, days: { "2027-01-11": [1], "2027-01-12": [1, 2] }, place: pad.place, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 }, leds: { on: true, at: 6 } }, bench: phone.bench };
+const pad = { finished: { 1: "2027-01-12" }, built: {}, days: { "2027-01-11": [1], "2027-01-12": [1] }, place: { lesson: 2, page: 3, memory: {}, at: 20 }, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 } }, bench: { parts: [1], battery: "fresh", at: 8 }, beaten: { "lesson-1.1": "2027-01-12" }, perfect: {} };
+const phone = { finished: { 1: "2027-01-13" }, built: { 1: "2027-01-13" }, days: { "2027-01-12": [2] }, place: { lesson: 1, page: 1, memory: {}, at: 10 }, owned: { res: { on: true, at: 7 }, leds: { on: true, at: 6 } }, bench: { parts: [2], battery: "tired", at: 9 }, beaten: { "lesson-1.1": "2027-01-13", "lesson-1.2": "2027-01-13" }, perfect: { "lesson-1.1": "2027-01-13" } };
+const both = { finished: { 1: "2027-01-12" }, built: { 1: "2027-01-13" }, days: { "2027-01-11": [1], "2027-01-12": [1, 2] }, place: pad.place, owned: { meter: { on: true, at: 5 }, res: { on: false, at: 9 }, leds: { on: true, at: 6 } }, bench: phone.bench, beaten: { "lesson-1.1": "2027-01-12", "lesson-1.2": "2027-01-13" }, perfect: { "lesson-1.1": "2027-01-13" } };
 assert.deepEqual(merge(pad, phone), both);
 assert.deepEqual(merge(phone, pad), both);
 assert.deepEqual(merge(null, pad), pad);
@@ -63,4 +83,4 @@ assert.deepEqual(convert({ v: 2, at: -1, guess: null, step: -1 }).finished, {});
 const version = readFileSync(new URL("../js/app.js", import.meta.url), "utf8").match(/VERSION = "(.+?)"/)[1];
 assert.equal(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8").match(/^## (\S+)/m)[1], version, "the release notes start with this version");
 for (const [, v] of readFileSync(new URL("../index.html", import.meta.url), "utf8").matchAll(/\?v=([\d.]+)/g)) assert.equal(v, version, "index.html loads this version");
-console.log(`${list.length} sessions, ${list.reduce((n, l) => n + l.pages.length, 0)} pages, all good`);
+console.log(`${list.length} sessions, ${list.reduce((n, l) => n + l.pages.length, 0)} pages, ${Quizzes.list.flatMap(s => s.steps.flat()).length} quiz questions, all good`);

@@ -1,7 +1,7 @@
-// Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js.
+// Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js and so on, the quizzes are played in quiz.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.9.0";
+  const VERSION = "0.10.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
@@ -13,14 +13,15 @@
   const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const f = Store.finished(), b = Store.built(), next = Lessons.list.findIndex((_, i) => !f[i + 1]) + 1, started = next && Store.placeIn(next).page > 0;
-    const coming = Lessons.place(written + 1), waiting = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n] && !b[l.n]);
+    const quiz = Quiz.suggest(), coming = Lessons.place(written + 1), waiting = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n] && !b[l.n]);
     app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${CircuitsTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
       <div class="home"><p class="brand">circuits</p><p class="note">build it, and know why it works</p>
         ${next ? `<a class="start" href="#lesson-${next}"><small>${Lessons.place(next).stage.toLowerCase()}</small><b>${Lessons.place(next).call}</b><span>${started ? "carry on where you left off" : Lessons.list[next - 1].about}</span></a>`
           : `<a class="start" href="#notebook"><small>${Lessons.place(written).call}</small><b>done</b><span>Your notebook has what you found, and ${coming.call} is being written.</span></a>`}
+        ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">quiz on ${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}
         ${waiting.map(l => `<a class="quiet" href="#real-${l.n}">build ${Lessons.place(l.n).call} with real parts</a>`).join("")}
         <a class="quiet" href="#bench">practice board</a><a class="quiet" href="#course">the whole course</a></div>
-      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#activity">activity</a></span><a href="#settings">settings</a></nav>`;
+      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a><a href="#activity">activity</a></span><a href="#settings">settings</a></nav>`;
     $("#mode").onclick = CircuitsTheme.toggle;
   }
 
@@ -103,7 +104,8 @@
     const cell = d => !d ? "<td></td>" : `<td class="${d === today ? "today" : ""}">${days[d] ? `<button data-day="${d}" aria-pressed="${d === picked}" aria-label="${when(d)}">${Number(d.slice(8))}</button>` : Number(d.slice(8))}</td>`;
     const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7));
     const turn = by => { const d = new Date(y, m - 1 + by, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
-    const did = n => { const l = Lessons.list[n - 1]; return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
+    const beaten = Store.beaten(), quizzed = n => Quizzes.STEPS.filter((_, i) => beaten[`lesson-${n}.${i + 1}`] === picked);
+    const did = n => { const l = Lessons.list[n - 1], q = quizzed(n); return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}${q.length ? `, quiz: ${q.join(", ")}` : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
     app.innerHTML = `<header class="top"><span>activity</span>${close("#home")}</header><div class="bench diary">
       <div><div class="turn"><button data-turn="-1" aria-label="Earlier month">←</button><h2>${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2><button data-turn="1" aria-label="Later month">→</button></div>
         <table class="calendar"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead>
@@ -163,7 +165,7 @@
     const on = Store.hasToken(), last = Store.lastSync();
     app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on"><header class="top"><span>sync</span>${close("#settings")}</header>
         <h1 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h1>
-        <div class="body">${on ? `<p>Your sessions, activity, place, equipment and practice board are saved in a private gist on your GitHub account. Circuits syncs when you open it, and shortly after you change something.</p>
+        <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in a private gist on your GitHub account. Circuits syncs when you open it, and shortly after you change something.</p>
             <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
           : `<p>Your progress is only on this device. To share it between your iPad and your phone, connect a GitHub token here, once on each device. One you made for Flux, Agora, Bora or Fika works too.</p>
             <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a token on GitHub</a></p>
@@ -227,12 +229,16 @@
     if (Lessons.list[n - 1]) return lesson(n);
     const real = Number((name.match(/^real-(\d+)$/) || [])[1]);
     if (Lessons.list[real - 1]) return lesson(real, Lessons.list[real - 1].bench[0], true);
-    ({ course, bench, notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
+    const quiz = name.startsWith("quiz-") && Quizzes.get(name.slice(5));
+    if (name === "quiz-info") return Quiz.info(app);
+    if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
+    if (name.startsWith("quiz-")) return location.replace("#quizzes");
+    ({ course, bench, quizzes: () => Quiz.menu(app), notebook, activity: () => activity(), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
   // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
-  const refresh = () => Store.sync().then(() => { if (/^#?(home|course|notebook|activity)?$/.test(location.hash)) route(); }).catch(() => {});
+  const refresh = () => Store.sync().then(() => { if (/^#?(home|course|notebook|quizzes|activity)?$/.test(location.hash)) route(); }).catch(() => {});
   if (Store.hasToken()) refresh();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Store.hasToken()) refresh(); });
 })();

@@ -2,6 +2,25 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.10.0 · Look, try, explain (2026-12-24)
+
+**What's new for you**
+
+- Quizzes for sessions 1 and 2, three steps each: look, try and explain. Finish a session to open the first step. Get every question right to open the next.
+- A wrong tap gets a question that leads you back, and the one you missed returns at the end. No points, and quizzes never hold up the next session.
+- Each quiz has something to notice, to work out on paper, or to say aloud.
+- The home screen offers the next quiz, and "quiz" at the bottom lists them all.
+- Which steps you've finished syncs with your gist, and shows in activity.
+
+**What we're testing**
+
+- After a quiz, can you explain why without looking back at the session?
+
+**Known gaps**
+
+- The quiz on everything so far comes with session 3.
+- When you explain something aloud, you judge yourself.
+
 ## 0.9.0 · Something to read (2026-12-24)
 
 **What's new for you**

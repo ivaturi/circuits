@@ -8,6 +8,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes come 
 
 - `js/session1.js`: session 1, page by page.
 - `js/lessons.js`: the course.
+- `js/questions.js`: the quiz questions. `js/quizzes.js` puts them in order; `js/quiz.js` plays and lists them.
 - `js/sim.js`: the circuit solver. Every joined strip on the board is a node, and the currents into each node cancel.
 - `js/board.js`: the practice breadboard, its parts and its meters.
 - `js/app.js`: home, playing a session, the course, notebook, activity, settings, sync and versions.

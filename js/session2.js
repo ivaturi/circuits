@@ -33,11 +33,11 @@ function schematic(o) {
 // ---- A graph of current against push. line is the curve so far, at is where you are now. ----
 function graph(o) {
   const X = v => 52 + v / o.volts * 380, Y = i => 268 - i / o.mA * 236, path = pts => pts.map(([v, i], k) => `${k ? "L" : "M"}${X(v).toFixed(1)} ${Y(i).toFixed(1)}`).join("");
-  return `<svg viewBox="0 0 460 320" role="img" aria-label="Current against push, at ${two(o.at[0])} volts and ${one(o.at[1])} milliamps">
+  return `<svg viewBox="0 0 460 320" role="img" aria-label="${o.label || `Current against push, at ${two(o.at[0])} volts and ${one(o.at[1])} milliamps`}">
     ${o.ys.map(i => `<path d="M52 ${Y(i)}H432" stroke="var(--rule)"/><text x="44" y="${Y(i) + 5}" text-anchor="end" style="font-size:14px">${i}</text>`).join("")}${o.xs.map(v => `<text x="${X(v)}" y="290" text-anchor="middle" style="font-size:14px">${v}</text>`).join("")}
     <text x="52" y="20" style="font-size:14px">mA</text><text x="432" y="312" text-anchor="end" style="font-size:14px">volts across it</text>
     ${o.lines.map(l => `<path d="${path(l.pts)}" stroke="${l.color || "var(--accent)"}" stroke-width="2.5"/>${l.name ? `<text x="${X(l.pts.at(-1)[0]) - 8}" y="${Y(l.pts.at(-1)[1]) - 10}" text-anchor="end" style="font-size:14px">${l.name}</text>` : ""}`).join("")}
-    <circle cx="${X(o.at[0])}" cy="${Y(o.at[1])}" r="7" fill="var(--accent)"/></svg>`;
+    ${o.at ? `<circle cx="${X(o.at[0])}" cy="${Y(o.at[1])}" r="7" fill="var(--accent)"/>` : ""}</svg>`;
 }
 
 // ---- At the bench ----
@@ -217,7 +217,7 @@ return {
     ["How your eye squeezes brightness", "https://www.cis.rit.edu/people/faculty/montag/vandplite/pages/chap_6/ch6p10.html", "one page, with numbers for other senses"],
     ["How an LED makes light, and why blue was so hard", "https://nobelprize.org/prizes/physics/2014/popular-information", "from the Nobel Prize of 2014"],
     ["Did Cavendish get there before Ohm, with shocks to himself?", "https://arxiv.org/pdf/1504.07437", "a historian has doubts, 17 pages"]],
-  bench: [9, 10], parts: KIT.map(k => k[0]).filter(k => k !== "paper"), pages
+  bench: [9, 10], parts: KIT.map(k => k[0]).filter(k => k !== "paper"), pages, graph, ledFlow
 };
 })();
 if (typeof module !== "undefined") module.exports = Session2;

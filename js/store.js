@@ -1,16 +1,18 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Flux, Agora, Bora, Fika and Fairbairn).
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, built: { "1": "YYYY-MM-DD" }, days: { "YYYY-MM-DD": [1] },
-//   place: { lesson, page, memory, at }, owned: { meter: { on, at } }, bench: { parts, battery, at } }
+//   place: { lesson, page, memory, at }, owned: { meter: { on, at } }, bench: { parts, battery, at },
+//   beaten: { "lesson-1.1": "YYYY-MM-DD" }, perfect: { "lesson-1.1": "YYYY-MM-DD" } }
 // The date each lesson was first finished, and first built with real parts; the lessons worked on each day; where you left off, with what
-// the lesson remembers of your answers; the equipment you've ticked; and the free practice board.
+// the lesson remembers of your answers; the equipment you've ticked; the free practice board; and each quiz
+// first finished, and first got right without a miss (quizzes.js explains the names). Where you left off in a quiz stays on this device only.
 const Store = (() => {
   const NS = "circuits.";
-  const KEY = NS + "progress.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
+  const KEY = NS + "progress.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced", QUIZ = NS + "quiz.v1";
   const FILE = "circuits-progress.json";
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
-  const normal = p => Object.fromEntries(["finished", "built", "days", "place", "owned", "bench"].map(k => [k, { ...(p && p[k]) }]));
+  const normal = p => Object.fromEntries(["finished", "built", "days", "place", "owned", "bench", "beaten", "perfect"].map(k => [k, { ...(p && p[k]) }]));
   const load = () => normal(read(KEY, null));
   const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
 
@@ -27,13 +29,13 @@ const Store = (() => {
   // Both devices' lessons with their earliest date, every day either of them saw, and the latest of everything else, so neither can wipe the other.
   function merge(a, b) {
     const all = normal(a), more = normal(b);
-    for (const k of ["finished", "built"]) for (const [n, date] of Object.entries(more[k])) if (!all[k][n] || date < all[k][n]) all[k][n] = date;
+    for (const k of ["finished", "built", "beaten", "perfect"]) for (const [n, date] of Object.entries(more[k])) if (!all[k][n] || date < all[k][n]) all[k][n] = date;
     for (const [day, lessons] of Object.entries(more.days)) all.days[day] = [...new Set([...(all.days[day] || []), ...lessons])].sort((x, y) => x - y);
     for (const k of ["place", "bench"]) if ((more[k].at || 0) > (all[k].at || 0)) all[k] = more[k];
     for (const [part, tick] of Object.entries(more.owned)) if (tick.at > (all.owned[part]?.at || 0)) all.owned[part] = tick;
     return all;
   }
-  const text = p => JSON.stringify([p.finished, p.built, p.days, p.owned].map(o => Object.entries(o).sort((x, y) => x[0] < y[0] ? -1 : 1).map(([k, v]) => [k, v.at || v])).concat(p.place.at || 0, p.bench.at || 0));
+  const text = p => JSON.stringify([p.finished, p.built, p.days, p.owned, p.beaten, p.perfect].map(o => Object.entries(o).sort((x, y) => x[0] < y[0] ? -1 : 1).map(([k, v]) => [k, v.at || v])).concat(p.place.at || 0, p.bench.at || 0));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -105,6 +107,16 @@ const Store = (() => {
       clearTimeout(soon);
       sync().catch(() => {});
     },
+    beaten: () => load().beaten,
+    perfect: () => load().perfect,
+    // clean: every question right on the first tap. A quiz counts as working on its sessions today.
+    beat(id, clean, lessons) {
+      const now = { [id]: today() };
+      write(QUIZ, {});
+      note({ beaten: now, perfect: clean ? now : {}, days: { [today()]: lessons } });
+    },
+    quizPlace(id) { const p = read(QUIZ, {}); return p.quiz === id && Array.isArray(p.left) && p.left.length ? { left: p.left, again: p.again, clean: p.clean } : null; },
+    quizLeftAt(id, place) { write(QUIZ, { quiz: id, ...place }); },
     async connect(value) {
       localStorage.setItem(TOKEN, value.trim());
       localStorage.removeItem(GIST);
