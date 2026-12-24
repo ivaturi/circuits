@@ -2,6 +2,24 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.8.0 · Fewer lines (2026-12-24)
+
+**What's new for you**
+
+- Most of the horizontal lines are gone: on the home screen, in the equipment list, the notebook, the measurements and around the formulas. Space keeps things apart instead.
+- The home screen is laid out as in Agora and Bora: your next session, then practice board and the whole course. The stages, and what you can do at the end of each, are on the course page.
+- The course page is a list like Agora's lessons, with the day you finished each session on the right, and "next" beside the one to do now.
+- The notebook has one line per session. Tap it to unfold the idea. The newest starts open.
+- In activity, the days you worked are in a circle.
+
+**What we're testing**
+
+- Does Circuits feel like one of the same family now?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+
 ## 0.7.0 · Slate (2026-12-24)
 
 **What's new for you**
