@@ -13,7 +13,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes and t
 - `js/board.js`: the practice breadboard, its parts and its meters.
 - `js/app.js`: home, playing a session, the course, notebook, activity, settings, sync and versions.
 - `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Circuits' own.
-- `js/store.js`: progress. `js/learning.js`: saving it, with the notebook, in the `science/circuits` folder of `ivaturi/learning`; the same file in Bora, Agora, Flux and Circuits.
+- `js/store.js`: progress. It is saved, with the notebook, in the `science/circuits` folder of `ivaturi/learning` by `/learning.js`, which the learning apps share: it is in the launchpad's repository.
 
 A push to `main` runs the test and deploys.
 

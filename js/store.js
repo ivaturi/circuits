@@ -1,4 +1,4 @@
-// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (learning.js), or, on a device
+// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (/learning.js, on the launchpad's site), or, on a device
 // that hasn't been moved there yet, a private GitHub gist.
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, built: { "1": "YYYY-MM-DD" }, days: { "YYYY-MM-DD": [1] },
 //   place: { lesson, page, memory, at }, owned: { meter: { on, at } }, bench: { parts, battery, at },
@@ -80,7 +80,14 @@ const Store = (() => {
   // Lessons are written for the screen. As plain text, what is raised or lowered keeps a sign for it.
   const plain = html => html.replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   // ---- The learning repository ----
-  const repo = (typeof Learning !== "undefined" ? Learning : require("./learning.js"))({
+  // Without /learning.js (it couldn't be loaded, or this runs locally) everything stays on this device, and is saved another time.
+  const alone = () => {
+    const has = name => !!localStorage.getItem(NS + name), offline = async () => { throw Object.assign(new Error("offline"), { status: 0 }); };
+    return { sync: async () => {}, later() {}, connect: offline, syncNow: offline, url: "https://github.com/ivaturi/learning", tokenUrl: "https://github.com/settings/personal-access-tokens",
+      savesTo: () => has("repo.token") ? "repo" : has("gist.token") ? "gist" : "", canReuse: () => false, lastSync: () => localStorage.getItem(SYNCED), foundOld: () => true,
+      disconnect() { ["repo.token", "repo.moved", "gist.token", "gist.id", "synced"].forEach(name => localStorage.removeItem(NS + name)); } };
+  };
+  const repo = (typeof Learning === "undefined" ? alone : Learning)({
     app: "circuits", name: "Circuits", ns: NS, folder: "science/circuits/", key: KEY, places: [QUIZ], gistFile: FILE,
     load, save: p => write(KEY, p), merge, text, syncGist: pullMergePush,
     notebook: p => Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => p.finished[l.n]).reverse().map(l =>
