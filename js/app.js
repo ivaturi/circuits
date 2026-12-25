@@ -1,9 +1,7 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js and so on, the quizzes are played in quiz.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.14.0";
-  // GitHub's template link for a token named Circuits: gists read and write only, never expires.
-  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
+  const VERSION = "0.15.0";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   // js/theme.js adds the app's name and the sun to every header.
@@ -121,7 +119,7 @@
   // What went wrong, in plain words.
   function why(e) {
     if (e.status === 401) return "GitHub didn't accept that token. Check that you copied all of it, and that it hasn't expired.";
-    if (e.status === 403 || e.status === 404) return `The token works, but it can't ${e.method === "GET" ? "read" : "write"} your gist. Make a new one with the link: it sets Gists to read and write.`;
+    if (e.status === 403 || e.status === 404) return "That token can't save in your learning repo. It needs access to learning, with Contents: read and write.";
     if (e.status === 0) return "Couldn't reach GitHub. Check that you're online and try again.";
     return `That didn't work (${e.message}).`;
   }
@@ -137,7 +135,7 @@
   function settings() {
     app.innerHTML = `<div class="settings">${top("settings")}
       ${CircuitsTheme.available ? `<div class="s-group">${row("#customize", "customize", Looks.name(CircuitsTheme))}</div>` : ""}
-      <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
+      <div class="s-group">${row("#sync", "github sync", { repo: "connected", gist: "ready to move", "": "not connected" }[Store.savesTo()])}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `circuits ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
   }
   function sources() {
@@ -146,50 +144,52 @@
       <p class="s-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
       <p class="s-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
       <p class="s-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typefaces are ${link("/fonts/Lora-OFL.txt", "Lora")}, ${link("/fonts/SpaceGrotesk-OFL.txt", "Space Grotesk")} and ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
-      <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
+      <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own GitHub.</p></div>`;
   }
 
-  function syncScreen(message = "") {
-    const on = Store.hasToken(), last = Store.lastSync();
+  function syncScreen(message = "", paste = false) {
+    const to = Store.savesTo(), on = to === "repo", last = Store.lastSync();
+    const reuse = !on && !paste && Store.canReuse();   // another learning app here has a token for the same repository
     app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on">${BACK}
-        <h1 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h1>
-        <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in a private gist on your GitHub account. Circuits syncs when you open it, and shortly after you change something.</p>
+        <h1 class="title">${on ? "Saved in your learning repo" : "Save in your learning repo"}</h1>
+        <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in the circuits folder of <a href="${Store.url}" target="_blank" rel="noopener">learning</a>, your private repo on GitHub. Circuits syncs when you open it, and shortly after you change something.</p>
             <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
-          : `<p>Your progress is only on this device. To share it between your iPad and your phone, connect a GitHub token here, once on each device. One you made for Flux, Agora, Bora or Fika works too.</p>
-            <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a token on GitHub</a></p>
+          : `<p>${to === "gist" ? "Circuits still saves in your gist. Connect the learning repo and everything moves along." : "Your progress is only on this device. To keep it safe and see it on your other devices, connect your learning repo."}</p>
+            ${reuse ? `<p>Another app on this device already has a token for it, so there's nothing to paste.</p>` : `<ol class="how"><li><a href="${Store.tokenUrl}" target="_blank" rel="noopener">Create a token on GitHub</a>, or use the one you made for another learning app.</li><li>For a new one: under “Repository access”, pick “Only select repositories”, then learning.</li><li>Copy it and paste it here, once on each device.</li></ol>
             <input class="vh" type="text" name="username" autocomplete="username" value="Circuits" readonly tabindex="-1" aria-hidden="true">
-            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}
+            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}`}
           <p class="message" role="status">${esc(message)}</p></div>
-        <nav class="bottom">${on ? `<button type="button" id="off" class="back">disconnect</button><button type="button" id="now">sync now</button>` : `<span></span><button type="submit">save &nbsp;→</button>`}</nav></form>`;
+        <nav class="bottom">${to ? `<button type="button" id="off" class="back">disconnect</button>` : "<span></span>"}${on ? `<button type="button" id="now">sync now</button>` : `<button type="submit">connect &nbsp;→</button>`}</nav></form>`;
     const busy = text => { app.querySelectorAll(".bottom button").forEach(b => b.disabled = true); $(".message").textContent = text; };
-    const stay = text => { if (location.hash === "#sync") syncScreen(text); };
+    const stay = (text, paste) => { if (location.hash === "#sync") syncScreen(text, paste); };
+    const done = text => stay(Store.foundOld() ? text : "Connected, but no earlier progress was found. If you had some in a gist, connect Fairbairn to your gists in the launchpad, then come back and tap sync now.");
     $("#connect").onsubmit = e => {
       e.preventDefault();
       if (on) return;
-      const token = $("#token").value.trim();
-      if (!token) return $("#token").focus();
+      const token = reuse ? "" : $("#token").value.trim();
+      if (!reuse && !token) return $("#token").focus();
       busy("Connecting…");
-      const connect = () => Store.connect(token).then(() => stay("Done. Your progress is now in your gist."));
-      // connect.js comes from the launchpad's site. Without it (running locally, or on dev), the two are added together.
-      const check = typeof Connect === "undefined" ? Promise.resolve() : Connect.check("circuits", token);
-      check.then(plan => plan ? location.hash === "#sync" && keepScreen(plan, connect, stay) : connect()).catch(e => stay(why(e)));
+      const connected = () => done("Done. Your progress is in your learning repo.");
+      // If the other app's token doesn't work after all, there is a box to paste one.
+      const failed = e => stay(why(e), reuse && e.status !== 0);
+      Store.connect(token).then(plan => plan ? location.hash === "#sync" && keepScreen(plan, connected, failed) : connected()).catch(failed);
     };
+    if (to) $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
     if (!on) return;
-    $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
-    $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
+    $("#now").onclick = () => { busy("Syncing…"); Store.syncNow().then(() => done("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
   }
 
-  // This device has something the gist doesn't: one of them stays.
-  function keepScreen(plan, connect, stay) {
+  // This device has something that isn't saved on GitHub: one of them stays.
+  function keepScreen(plan, connected, failed) {
     const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
     app.innerHTML = `<div class="page">${BACK}<h1 class="title">There's progress on this device</h1>
-        <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
-        <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
+        <div class="body"><p>Some of it isn't saved on GitHub. Which do you want to keep?</p></div>
+        <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved on GitHub")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
         <p class="message" role="status"></p></div>`;
     app.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
       app.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
       $(".message").textContent = "Connecting…";
-      plan.keep(b.dataset.keep).then(connect).catch(e => stay(why(e)));
+      plan.keep(b.dataset.keep).then(connected).catch(failed);
     });
   }
 

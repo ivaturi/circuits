@@ -2,7 +2,7 @@
 
 Learn how circuits work by guessing, building and measuring. Six short sessions, then twelve circuits on a real breadboard, the last one your own design.
 
-Live at https://ivaturi.github.io/circuits/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist. See the [changelog](CHANGELOG.md).
+Live at https://ivaturi.github.io/circuits/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, the private repository `ivaturi/learning`. See the [changelog](CHANGELOG.md).
 
 Run locally: `python3 -m http.server` and open it in a browser. The themes and the page where you choose one come from `/themes.css` and `/looks.js` on the launchpad's site (repo `ivaturi.github.io`); without them, Circuits shows its built-in simple look. Test after any change: `node tools/test.mjs`.
 
@@ -13,7 +13,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes and t
 - `js/board.js`: the practice breadboard, its parts and its meters.
 - `js/app.js`: home, playing a session, the course, notebook, activity, settings, sync and versions.
 - `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Circuits' own.
-- `js/store.js`: progress and gist sync, as in Flux.
+- `js/store.js`: progress. `js/learning.js`: saving it, with the notebook, in the `science/circuits` folder of `ivaturi/learning`; the same file in Bora, Agora, Flux and Circuits.
 
 A push to `main` runs the test and deploys.
 

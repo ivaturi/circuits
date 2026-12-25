@@ -198,6 +198,8 @@ select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); ba
 .body a, .body .message { color: var(--ink); }
 .message:empty { display: none; }
 .page .bottom { margin-top: auto; }
+.how { margin: .8rem 0 0 1.2rem; padding: 0; list-style: decimal; }
+.how li { margin: .35rem 0; padding-left: .3rem; }
 #token { width: 100%; min-height: 48px; margin-top: .8rem; border: 0; border-bottom: 1px solid var(--ghost); border-radius: 0; background: none; color: inherit; font: inherit; }
 #token:focus { outline: 0; border-color: var(--accent); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; }

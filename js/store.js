@@ -1,4 +1,5 @@
-// Progress: this browser always, plus a private GitHub gist when a token is set (as in Flux, Agora, Bora, Fika and Fairbairn).
+// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (learning.js), or, on a device
+// that hasn't been moved there yet, a private GitHub gist.
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, built: { "1": "YYYY-MM-DD" }, days: { "YYYY-MM-DD": [1] },
 //   place: { lesson, page, memory, at }, owned: { meter: { on, at } }, bench: { parts, battery, at },
 //   beaten: { "lesson-1.1": "YYYY-MM-DD" }, perfect: { "lesson-1.1": "YYYY-MM-DD" } }
@@ -35,7 +36,7 @@ const Store = (() => {
     for (const [part, tick] of Object.entries(more.owned)) if (tick.at > (all.owned[part]?.at || 0)) all.owned[part] = tick;
     return all;
   }
-  const text = p => JSON.stringify([p.finished, p.built, p.days, p.owned, p.beaten, p.perfect].map(o => Object.entries(o).sort((x, y) => x[0] < y[0] ? -1 : 1).map(([k, v]) => [k, v.at || v])).concat(p.place.at || 0, p.bench.at || 0));
+  const text = p => JSON.stringify([p.finished, p.built, p.days, p.owned, p.beaten, p.perfect].map(o => Object.entries(o).sort((x, y) => x[0] < y[0] ? -1 : 1).map(([k, v]) => [k, v.at > 0 ? v.at : v])).concat(p.place.at || 0, p.bench.at || 0));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -76,21 +77,25 @@ const Store = (() => {
     localStorage.setItem(SYNCED, new Date().toISOString());
   }
 
-  // One sync at a time, so two can't each create a gist.
-  let last = Promise.resolve(), soon;
-  const sync = () => last = last.catch(() => {}).then(() => token() ? pullMergePush() : undefined);
+  // Lessons are written for the screen. As plain text, what is raised or lowered keeps a sign for it.
+  const plain = html => html.replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  // ---- The learning repository ----
+  const repo = (typeof Learning !== "undefined" ? Learning : require("./learning.js"))({
+    app: "circuits", name: "Circuits", ns: NS, folder: "science/circuits/", key: KEY, places: [QUIZ], gistFile: FILE,
+    load, save: p => write(KEY, p), merge, text, syncGist: pullMergePush,
+    notebook: p => Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => p.finished[l.n]).reverse().map(l =>
+      `## ${l.n}. ${plain(l.title)}\n\n*${p.finished[l.n]}*\n\n**${plain(l.idea[0])}**: ${plain(l.idea[1])}\n\n> ${plain(l.keep)}`)
+  }), sync = repo.sync;
 
-  // Saved here at once. The gist hears of it once you've paused for a few seconds.
+  // Saved here at once. GitHub hears of it once you've paused for a few seconds.
   function note(news) {
     write(KEY, merge(load(), news));
-    clearTimeout(soon);
-    soon = setTimeout(() => sync().catch(() => {}), 4000);
+    repo.later();
   }
 
   return {
-    merge, convert, sync, today,
-    hasToken: () => !!token(),
-    lastSync: () => localStorage.getItem(SYNCED),
+    merge, convert, today,
+    hasToken: () => !!repo.savesTo(),
     finished: () => load().finished,
     built: () => load().built,
     days: () => load().days,
@@ -104,7 +109,6 @@ const Store = (() => {
     leftAt: (n, page, memory) => note({ days: { [today()]: [n] }, place: { lesson: n, page, memory, at: Math.max(Date.now(), (load().place.at || 0) + 1) } }),
     finish(n) {
       write(KEY, merge(load(), { finished: { [n]: today() }, days: { [today()]: [n] }, place: { at: Date.now() } }));
-      clearTimeout(soon);
       sync().catch(() => {});
     },
     beaten: () => load().beaten,
@@ -117,13 +121,7 @@ const Store = (() => {
     },
     quizPlace(id) { const p = read(QUIZ, {}); return p.quiz === id && Array.isArray(p.left) && p.left.length ? { left: p.left, again: p.again, clean: p.clean } : null; },
     quizLeftAt(id, place) { write(QUIZ, { quiz: id, ...place }); },
-    async connect(value) {
-      localStorage.setItem(TOKEN, value.trim());
-      localStorage.removeItem(GIST);
-      try { await sync(); }
-      catch (e) { localStorage.removeItem(TOKEN); throw e; }
-    },
-    disconnect() { [TOKEN, GIST, SYNCED].forEach(k => localStorage.removeItem(k)); }
+    ...repo
   };
 })();
 if (typeof module !== "undefined") module.exports = Store;
