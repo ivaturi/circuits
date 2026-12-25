@@ -31,14 +31,14 @@ const Quiz = (() => {
       const qs = steps(set), wait = !qs.some(q => beaten[q.id]) && locked(qs[0]);
       return `<li class="${wait ? "" : "now"}"><span class="n">${set.n || ""}</span><span>${set.n ? Lessons.list[set.n - 1].title : set.name}</span>${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${qs.map(mark).join("")}</span>`}</li>`;
     };
-    app.innerHTML = `<div class="page"><header class="top"><span class="with-info">quiz<a href="#quiz-info" aria-label="About the quizzes">${INFO}</a></span><a href="#home">close</a></header>
+    app.innerHTML = `<div class="page"><header class="top"></header><h1 class="heading with-info">quiz<a href="#quiz-info" aria-label="About the quizzes">${INFO}</a></h1>
       <section class="level"><h2><span>ramp-up</span><small>${all.filter(q => beaten[q.id]).length} of ${all.length}</small></h2><ul class="sets">${Quizzes.list.map(row).join("")}</ul></section></div>`;
   }
 
   // Behind the information icon: how the quizzes work, so the list itself can stay bare.
   function info(app) {
     const terms = rows => `<dl class="terms">${rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>`;
-    app.innerHTML = `<div class="page"><header class="top"><span>about the quizzes</span><a href="#quizzes">close</a></header>
+    app.innerHTML = `<div class="page"><header class="top"><a href="#quizzes">‹ quiz</a></header><h1 class="heading">about the quizzes</h1>
       <p class="part">Three steps, each harder than the last:</p>
       ${terms([["1 · look", "Notice what's going on."], ["2 · try", "Change something, and work out what follows. One question is for pen and paper."], ["3 · explain", "Say why, or find the hole in an explanation."]])}
       <p class="part soft">Finish a session, and its first step opens. Answer every question right, and the next step opens. One you miss comes back at the end. There are no points, and you never need a quiz to go on to the next session.</p>
@@ -48,7 +48,7 @@ const Quiz = (() => {
 
   function open(app, { id, set, step: part, questions }) {
     const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
-    const top = `<header class="top"><a href="#quizzes">quiz</a><span>${set.name} · ${Quizzes.STEPS[part - 1]}</span></header>`;
+    const top = `<header class="top"><a href="#quizzes">‹ quiz</a><span>${set.name} · ${Quizzes.STEPS[part - 1]}</span></header>`;
     let place = Store.quizPlace(id) || Quizzes.start(questions), missed = false;
     const onward = () => { place = Quizzes.answer(place, !missed); Store.quizLeftAt(id, place); place.left.length ? show() : result(); };
 

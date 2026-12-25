@@ -158,8 +158,7 @@ select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); ba
 .key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; margin-top: 1.8rem; font-size: .85rem; color: var(--soft); }
 .key li { display: flex; align-items: center; gap: .5rem; }
 .key i { flex: none; width: 16px; height: 16px; }
-.with-info { display: flex; align-items: center; }
-.top .with-info a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+.with-info a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px 0; padding: 0; color: var(--soft); }
 .terms div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; margin-top: .6rem; line-height: 1.5; }
 .terms dd { color: var(--soft); }
 .pic + .facts, .quote + .facts, .facts + .facts { margin-top: .8rem; }
@@ -214,7 +213,18 @@ select { height: 44px; padding: 0 .5rem; font: inherit; color: var(--accent); ba
 body::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--grain, 0); pointer-events: none; background: var(--noise); }
 /* The sun switches between light and dark, and is filled in dark. Its right edge lines up with the page's. */
 /* What stands before it in the header stays beside it, at the right. */
-.top > :first-child:not(#mode) { margin-right: auto; }
+.top > :first-child:not(#mode, .app-mark) { margin-right: auto; }
+.top > :is(a, button):first-child:has(+ span) { flex: none; margin-right: 0; }
+.top > :is(a, button):first-child + span { margin-right: auto; }
+.top > span { line-height: 1.25; }
+/* The small icon and name, which go home; the gear beside the large name on the home screen, out of the flow so that the name stays where it is; the title of a page. */
+.top .app-mark.app-mark { display: flex; flex: none; align-items: center; gap: .4rem; min-height: 44px; margin: 0 0 0 auto; padding: 0 0 0 .6rem; font: 600 1rem/1 var(--title, inherit); letter-spacing: -.02em; text-transform: none; color: var(--ink); }
+.top > :not(#mode) ~ .app-mark { margin-left: 0; }
+.app-mark svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
+.app-mark .dots { stroke-dasharray: 1 48; }
+.gear { position: absolute; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: calc(.5lh - 21px) 0 0 -.1rem; color: var(--soft); }
+.gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.heading { display: flex; align-items: center; gap: .2rem; margin: .9rem 0 .5rem; font: 600 1.65rem/1.2 var(--title, inherit); letter-spacing: -.025em; color: var(--ink); }
 .top #mode { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -11px 0 .5rem; padding: 0; }
 .top #mode:first-child { margin-left: auto; }
 #mode svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }

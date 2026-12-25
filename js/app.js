@@ -1,12 +1,14 @@
 // Home, a lesson page by page, the course, the notebook, activity, settings, sync and versions. The lessons are in session1.js and so on, the quizzes are played in quiz.js.
 (() => {
   const app = document.getElementById("app");
-  const VERSION = "0.13.0";
+  const VERSION = "0.14.0";
   // GitHub's template link for a token named Circuits: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Circuits&description=Keeps+your+Circuits+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q), all = q => [...app.querySelectorAll(q)];
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const close = to => `<a href="${to}">close</a>`;
+  // js/theme.js adds the app's name and the sun to every header.
+  const top = title => `<header class="top"></header><h1 class="heading">${title}</h1>`;
+  const BACK = `<header class="top"><a href="#settings">‹ settings</a></header>`;   // on the pages that settings opens
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const written = Lessons.list.length;
 
@@ -20,7 +22,7 @@
         ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">quiz on ${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}
         ${waiting.map(l => `<a class="quiet" href="#real-${l.n}">build ${Lessons.place(l.n).call} with real parts</a>`).join("")}
         <a class="quiet" href="#bench">practice board</a><a class="quiet" href="#course">the whole course</a></div>
-      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a><a href="#activity">activity</a></span><a href="#settings">settings</a></nav>`;
+      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a><a href="#activity">activity</a></span></nav>`;
   }
 
   // Where to read more: at the end of a session, while you're curious, then in activity and the notebook, to find again.
@@ -38,7 +40,7 @@
     const go = at => { save(at); lesson(n, at, real); };
     const later = () => { if (real) return location.hash = "#home"; memory.later = true; go(to + 1); };
     const waits = !real && page === to + 1 && round();
-    app.innerHTML = `<header class="top"><a href="#home">circuits</a><span>${stage.toLowerCase()} · ${call}${real ? ", at the bench" : ""}</span></header>
+    app.innerHTML = `<header class="top"><span>${stage.toLowerCase()} · ${call}${real ? ", at the bench" : ""}</span></header>
       <div class="ticks" role="img" aria-label="Page ${page - first + 1} of ${end - first + 1}">${pages.slice(first, end + 1).map((_, i) => `<i class="${first + i <= page ? "on" : ""}"></i>`).join("")}</div>
       ${!page && n > 1 ? `<p class="soft recap">Last time: ${Lessons.list[n - 2].keep}</p>` : ""}${waits ? `<p class="soft recap">Building it with real parts is saved for later, on the home page. <button class="link" id="now">I have the parts, build it now</button></p>` : ""}
       <div class="bench"><div>${s.left}</div><div>${s.right}</div></div>
@@ -61,7 +63,7 @@
 
   // The practice board on its own, with every part so far.
   function bench() {
-    app.innerHTML = `<header class="top"><span>practice board</span>${close("#home")}</header>
+    app.innerHTML = `${top("practice board")}
       <div class="bench"><div class="lab"></div><div class="side"><h1>Build anything.</h1><p class="soft">Pick a part, tap two holes, switch on. Nothing here can hurt you, so burn an LED if you like.</p>
         <div class="part"><h2>Find the fault</h2><p class="soft">A loop with one broken part. It looks fine from the outside, so you'll need the voltmeter.</p><button class="do" id="hunt">give me a broken one</button></div>
         <p class="soft part">These parts are ideal ones. Real LEDs, batteries and resistors vary a little, and real wires come loose.</p></div></div>`;
@@ -78,7 +80,7 @@
       const text = `<span class="n">${Lessons.place(n).call.split(" ")[1]}</span><span>${title}<small>${idea}</small></span><span class="n">${f[n] ? when(f[n]) + (b[n] ? "<br>and built" : "") : n === next ? "next" : ""}</span>`;
       return `<li>${n <= written ? `<a href="#lesson-${n}">${text}</a>` : `<div>${text}</div>`}</li>`;
     };
-    app.innerHTML = `<header class="top"><span>the whole course</span>${close("#home")}</header>
+    app.innerHTML = `${top("the whole course")}
       <div class="columns">${Lessons.stages.map(([name, about, end, , list], i) => `<section class="level"><h2><span>${i ? `stage ${i} · ` : ""}${name.toLowerCase()}</span><small>${i ? "a build a week" : "three sessions a week"}</small></h2>
         <p class="note">${about.replace(/^Stage \d\. /, "")}</p><ol class="lessons">${list.map(row).join("")}</ol><p class="note">At the end: ${end[0].toLowerCase()}${end.slice(1)}</p></section>`).join("")}</div>
       <p class="note">There's a free week after each stage. The first ${written === 2 ? "two" : written} sessions are ready; the others are being written.</p>`;
@@ -87,7 +89,7 @@
   // The ideas you've met, each with the sentence worth keeping. One line per session, folded, as in Agora and Bora. The newest starts open.
   function notebook() {
     const f = Store.finished(), met = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n]).reverse();
-    app.innerHTML = `<div class="page"><header class="top"><span>notebook</span>${close("#home")}</header>${met.length ? met.map((l, i) => `<details class="entry" ${i ? "" : "open"}><summary><span class="n">${l.n}</span><span>${l.idea[0]}</span></summary>
+    app.innerHTML = `<div class="page">${top("notebook")}${met.length ? met.map((l, i) => `<details class="entry" ${i ? "" : "open"}><summary><span class="n">${l.n}</span><span>${l.idea[0]}</span></summary>
         <p>${l.idea[1]}</p><p class="soft">${l.keep}</p>
         <p class="note"><a href="#lesson-${l.n}">${Lessons.place(l.n).call}, ${l.title.toLowerCase()}</a> <span style="white-space: nowrap">· ${when(f[l.n])}</span></p>${readings(l.n)}</details>`).join("")
       : `<p class="lead">Nothing here yet. Each idea lands here, in plain words, when you finish its session.</p>`}</div>`;
@@ -105,7 +107,7 @@
     const beaten = Store.beaten(), quizzed = key => Quizzes.STEPS.filter((_, i) => beaten[`${key}.${i + 1}`] === picked);
     const tested = Quizzes.list.filter(s => !s.n && quizzed(s.key).length).map(s => `<p class="soft part">quiz on ${s.name}: ${quizzed(s.key).join(", ")}</p>`).join("");
     const did = n => { const l = Lessons.list[n - 1], q = quizzed(`lesson-${n}`); return l ? `<div class="part"><h2>${l.title}</h2><p class="soft">${Lessons.place(n).call}, ${f[n] === picked ? "finished this day" : "worked on"}${b[n] === picked ? ", built with real parts" : ""}${q.length ? `, quiz: ${q.join(", ")}` : ""}</p>${f[n] && f[n] <= picked ? `<p class="hot">${l.keep}</p>${readings(n)}` : ""}</div>` : ""; };
-    app.innerHTML = `<header class="top"><span>activity</span>${close("#home")}</header><div class="bench diary">
+    app.innerHTML = `${top("activity")}<div class="bench diary">
       <div><div class="turn"><button data-turn="-1" aria-label="Earlier month">←</button><h2>${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2><button data-turn="1" aria-label="Later month">→</button></div>
         <table class="calendar"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead>
         <tbody>${weeks.map(w => `<tr>${w.map(cell).join("")}</tr>`).join("")}</tbody></table></div>
@@ -129,18 +131,18 @@
   // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
   function customize() {
     if (!CircuitsTheme.available) return settings();
-    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#settings")}</header><div id="looks"></div></div>`;
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">customize</h1><div id="looks"></div></div>`;
     Looks.show($("#looks"), CircuitsTheme);
   }
   function settings() {
-    app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close("#home")}</header>
+    app.innerHTML = `<div class="settings">${top("settings")}
       ${CircuitsTheme.available ? `<div class="s-group">${row("#customize", "customize", Looks.name(CircuitsTheme))}</div>` : ""}
       <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `circuits ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
   }
   function sources() {
     const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">sources</h1>
       <p class="s-print">The course is in its own words. Its order borrows from ${link("https://ibiblio.org/kuphaldt/electricCircuits/index.htm", "Lessons in Electric Circuits")} by Tony Kuphaldt (CC BY), which isn't connected with it.</p>
       <p class="s-print">The practice board's parts are ideal ones. The ones on your table have numbers of their own.</p>
       <p class="s-print">The ${link("https://github.com/ivaturi/circuits", "code")} is MIT licensed. The typefaces are ${link("/fonts/Lora-OFL.txt", "Lora")}, ${link("/fonts/SpaceGrotesk-OFL.txt", "Space Grotesk")} and ${link("fonts/Inter-OFL.txt", "Inter")} (SIL Open Font License).</p>
@@ -149,7 +151,7 @@
 
   function syncScreen(message = "") {
     const on = Store.hasToken(), last = Store.lastSync();
-    app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on"><header class="top"><span>sync</span>${close("#settings")}</header>
+    app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on">${BACK}
         <h1 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h1>
         <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in a private gist on your GitHub account. Circuits syncs when you open it, and shortly after you change something.</p>
             <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
@@ -180,7 +182,7 @@
   // This device has something the gist doesn't: one of them stays.
   function keepScreen(plan, connect, stay) {
     const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
-    app.innerHTML = `<div class="page"><header class="top"><span>sync</span>${close("#settings")}</header><h1 class="title">There's progress on this device</h1>
+    app.innerHTML = `<div class="page">${BACK}<h1 class="title">There's progress on this device</h1>
         <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
         <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
         <p class="message" role="status"></p></div>`;
@@ -200,7 +202,7 @@
     });
   }
   function versions() {
-    const head = `<div class="page"><header class="top"><span>versions</span>${close("#settings")}</header>`;
+    const head = `<div class="page">${BACK}<h1 class="heading">versions</h1>`;
     app.innerHTML = head + "</div>";
     fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
       head + `<div>${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>
