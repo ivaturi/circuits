@@ -119,7 +119,8 @@
   // What went wrong, in plain words.
   function why(e) {
     if (e.status === 401) return "GitHub didn't accept that token. Check that you copied all of it, and that it hasn't expired.";
-    if (e.status === 403 || e.status === 404) return "That token can't save in your learning repo. It needs access to learning, with Contents: read and write.";
+    if (e.open) return "Your learning repo is public, so anyone could read your progress. Make it private on GitHub first, then connect.";
+    if (e.status === 403 || e.status === 404) return "That token can't save in a private repo called learning. Check that you have one, and that the token has access to it, with Contents: read and write.";
     if (e.status === 0) return "Couldn't reach GitHub. Check that you're online and try again.";
     return `That didn't work (${e.message}).`;
   }
@@ -152,10 +153,10 @@
     const reuse = !on && !paste && Store.canReuse();   // another learning app here has a token for the same repository
     app.innerHTML = `<form id="connect" class="page" action="#" method="post" autocomplete="on">${BACK}
         <h1 class="title">${on ? "Saved in your learning repo" : "Save in your learning repo"}</h1>
-        <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in the circuits folder of <a href="${Store.url}" target="_blank" rel="noopener">learning</a>, your private repo on GitHub. Circuits syncs when you open it, and shortly after you change something.</p>
+        <div class="body">${on ? `<p>Your sessions, quizzes, activity, place, equipment and practice board are saved in the circuits folder of <a href="${Store.url()}" target="_blank" rel="noopener">learning</a>, your private repo on GitHub. Circuits syncs when you open it, and shortly after you change something.</p>
             <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
           : `<p>${to === "gist" ? "Circuits still saves in your gist. Connect the learning repo and everything moves along." : "Your progress is only on this device. To keep it safe and see it on your other devices, connect your learning repo."}</p>
-            ${reuse ? `<p>Another app on this device already has a token for it, so there's nothing to paste.</p>` : `<ol class="how"><li><a href="${Store.tokenUrl}" target="_blank" rel="noopener">Create a token on GitHub</a>, or use the one you made for another learning app.</li><li>For a new one: under “Repository access”, pick “Only select repositories”, then learning.</li><li>Copy it and paste it here, once on each device.</li></ol>
+            ${reuse ? `<p>Another app on this device already has a token for it, so there's nothing to paste.</p>` : `<ol class="how"><li>If you don't have it yet, <a href="${Store.newRepoUrl}" target="_blank" rel="noopener">create a private repo called learning</a>.</li><li><a href="${Store.tokenUrl}" target="_blank" rel="noopener">Create a token on GitHub</a>, or use the one you made for another learning app.</li><li>For a new token: under “Repository access”, pick “Only select repositories”, then learning.</li><li>Copy it and paste it here, once on each device.</li></ol>
             <input class="vh" type="text" name="username" autocomplete="username" value="Circuits" readonly tabindex="-1" aria-hidden="true">
             <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}`}
           <p class="message" role="status">${esc(message)}</p></div>

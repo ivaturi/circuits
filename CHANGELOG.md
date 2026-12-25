@@ -7,6 +7,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 **What's new for you**
 
 - Circuits can save in your private learning repo instead of a gist. Open github sync in settings and tap connect. If Fika is connected on the same device, there's nothing to paste. Everything you've done comes along.
+- Friends can save too, each in a private repo called learning in their own GitHub account.
 - Your notebook is there to read too, in the circuits folder: each session with its idea and the sentence worth keeping, newest first.
 - Fixed: working on a second session on a day you had already worked sometimes wasn't saved until something else changed.
 - Until you connect a device, it goes on saving in the gist. The gist is never deleted.
